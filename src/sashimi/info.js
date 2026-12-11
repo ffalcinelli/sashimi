@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Fabio Falcinelli
 //
 // The OSD toolbar (revealed by sushi on hover) and the metadata card shown

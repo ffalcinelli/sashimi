@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Fabio Falcinelli
 //
 // ModelView: shows frames streamed by the render helper and turns pointer

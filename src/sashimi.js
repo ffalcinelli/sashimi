@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Fabio Falcinelli
 //
 // sashimi: interactive 3D model previews for GNOME Files (sushi plugin).
