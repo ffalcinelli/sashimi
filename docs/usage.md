@@ -1,0 +1,93 @@
+# Usage
+
+Select a 3D model in GNOME Files and press <kbd>Space</kbd>. The model appears
+in your accent color; drag it to look around. Press <kbd>Space</kbd> or
+<kbd>Esc</kbd> again to close the preview, or use the arrow keys in Files to
+move to the next file.
+
+## Controls
+
+| Action | Mouse or touchpad |
+| --- | --- |
+| Rotate | Drag with the left button |
+| Pan | <kbd>Shift</kbd>+drag, or drag with the middle or right button |
+| Zoom | Scroll, or pinch on a touchpad or touchscreen |
+| Reset the view | Double-click, or the reset button in the toolbar |
+| Show or hide the details card | the ⓘ button in the toolbar |
+| Open in the full f3d viewer | the last button in the toolbar |
+
+Rotation is *turntable* style: dragging sideways spins the model around its
+vertical axis, dragging up and down tilts the view, and the model never ends
+up upside down. Models from 3D printing and CAD (STL, 3MF, STEP, IGES) are
+shown with Z up; other formats with Y up, matching f3d's thumbnails.
+
+While you drag, sashimi renders quick frames. When you stop, it renders one
+full-quality frame, with supersampling and ambient occlusion.
+
+The floating toolbar hides after a moment without pointer movement, like the
+rest of sushi's controls; move the pointer to bring it back.
+
+## The details card
+
+The toolbar shows the size of the model's bounding box. The ⓘ button shows or
+hides a card with more. It's open by default. Only rows the file has are
+shown.
+
+### Model (every format)
+
+| Row | Notes |
+| --- | --- |
+| Dimensions | bounding box, in the file's units |
+| Triangles, Vertices | as loaded by f3d |
+| Parts, Part names | for files with several bodies |
+| Units | from the file (3MF), or "mm (assumed)" for STL, which has no units |
+
+### File
+
+| Format | Rows |
+| --- | --- |
+| all | Format, Size, Modified |
+| STL | binary or ASCII; the 80-byte header (binary) or solid name (ASCII) |
+| 3MF | Title, Designer, License, Application, Created, Objects, Description |
+| glTF / GLB | Generator |
+
+### Print (3MF projects)
+
+Read from the slicer settings inside the 3MF, written by Bambu Studio,
+OrcaSlicer or PrusaSlicer:
+
+Printer, Nozzle, Layer height, Filaments, Process, and for sliced projects,
+Print time and Filament used.
+
+### CAD (STEP)
+
+From the STEP file header: Name, Created, Author, Organization, Exporter, CAD
+system, Description, and the schema in the Format row (AP203, AP214 or AP242).
+
+## Accent color
+
+sashimi uses the accent color you choose in *Settings → Appearance*. An open
+preview re-renders as soon as you change it.
+
+## Accent-colored thumbnails
+
+![The same model in four GNOME accent colors](images/accents.png)
+
+Unless you installed with `--no-thumbnails`, a small user service,
+`sashimi-accent-sync`, keeps the thumbnails in the file grid in the accent
+color too. It:
+
+1. writes f3d thumbnailer files in `~/.local/share/thumbnailers/` with
+   `--color` set to the accent, starting from the system ones;
+2. deletes the cached thumbnails of 3D models, so they are drawn again;
+3. nudges open Files windows to redraw them, without changing your files.
+
+If you already had your own f3d thumbnailer files there, the service changes
+only their color options and keeps everything else.
+
+Check on it with:
+
+```sh
+systemctl --user status sashimi-accent-sync
+journalctl --user -u sashimi-accent-sync
+```

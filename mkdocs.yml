@@ -1,0 +1,62 @@
+site_name: sashimi
+site_description: Interactive 3D model previews (STL, STEP, 3MF) for GNOME Files, rendered with f3d
+site_url: https://ffalcinelli.github.io/sashimi/
+repo_url: https://github.com/ffalcinelli/sashimi
+repo_name: ffalcinelli/sashimi
+edit_uri: edit/main/docs/
+copyright: sashimi is free software, released under the GPL-3.0-or-later.
+
+exclude_docs: |
+  samples/
+  requirements.txt
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Troubleshooting: troubleshooting.md
+  - Architecture: architecture.md
+  - Development: development.md
+
+theme:
+  name: material
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - content.action.edit
+    - navigation.footer
+    - navigation.instant
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.keys

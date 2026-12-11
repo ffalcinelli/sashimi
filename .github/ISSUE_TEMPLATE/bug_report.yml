@@ -1,0 +1,43 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: Arch Linux, Fedora 43, …
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: sushi and f3d versions
+      description: "`f3d --version`, and sushi's version from your package manager"
+      placeholder: sushi 51.2, f3d 4.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: File format
+      multiple: true
+      options: [STL, STEP/STP, 3MF, IGES, OBJ, glTF/GLB, PLY, Other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journal lines
+      description: 'Output of `journalctl --user --since "5 min ago" | grep -i -e sashimi -e NautilusPreviewer` right after the problem'
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots, or a file that shows the problem if you can share it.

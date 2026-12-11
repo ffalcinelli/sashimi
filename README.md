@@ -1,69 +1,58 @@
 # sashimi 🍣
 
-**Interactive 3D model previews for GNOME Files.** Select an STL, STEP or
-3MF file, press <kbd>Space</kbd>, and drag to rotate the model. It's drawn
-in your GNOME accent color, with its dimensions and metadata one click away.
+[![CI](https://github.com/ffalcinelli/sashimi/actions/workflows/ci.yml/badge.svg)](https://github.com/ffalcinelli/sashimi/actions/workflows/ci.yml)
+[![Docs](https://github.com/ffalcinelli/sashimi/actions/workflows/docs.yml/badge.svg)](https://ffalcinelli.github.io/sashimi/)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+[![sushi 51+](https://img.shields.io/badge/GNOME%20Files-sushi%2051%2B-4a86cf?logo=gnome&logoColor=white)](https://gitlab.gnome.org/GNOME/sushi)
 
-![The same model rendered in four GNOME accent colors](docs/accents.png)
+**Interactive 3D model previews for GNOME Files.** Select an STL, STEP or 3MF
+file, press <kbd>Space</kbd>, and drag to turn the model around. It's drawn in
+your GNOME accent color, with its dimensions and metadata on top.
 
-Stock GNOME can't preview 3D files: <kbd>Space</kbd> only shows a generic
-icon. sashimi is a renderer plugin for **sushi**, the GNOME Files previewer.
-It uses [f3d](https://f3d.app) to render the model, so it shows thin slices
-of your model, served in sushi.
+![sashimi previewing an STL file in GNOME Files, with the details card open](docs/images/preview-stl.png)
+
+Out of the box, pressing <kbd>Space</kbd> on a 3D file in GNOME Files only
+shows a generic icon. sashimi is a plugin for **sushi**, the GNOME Files
+previewer, that renders the model with [f3d](https://f3d.app) instead.
+
+📖 **Documentation: <https://ffalcinelli.github.io/sashimi/>**
 
 ## Features
 
-### Interactive 3D view
+<img src="docs/images/rotate.gif" alt="Rotating a STEP bracket in the preview" width="420" align="right">
 
-| Action | Mouse or touchpad |
+- **Interactive view.** Drag to rotate (turntable style, so the model never
+  flips over), scroll or pinch to zoom, <kbd>Shift</kbd>+drag to pan,
+  double-click to reset. Frames come quickly while you move and switch to full
+  quality (SSAA, ambient occlusion) as soon as you stop.
+- **Your accent color.** The model follows the GNOME accent color, and an
+  open preview updates when you change it in Settings.
+- **Details at a glance.** Dimensions in the toolbar. A card with triangles,
+  vertices, parts, units, file information, slicer settings for 3MF projects
+  (printer, nozzle, layer height, filaments, print time) and CAD header data
+  for STEP files.
+- **Formats:** STL, STEP/STP and 3MF, plus IGES, OBJ, glTF/GLB and PLY.
+- **Accent-colored thumbnails** (optional): the file grid's f3d thumbnails
+  follow the accent too.
+- **Light and dark style**, and a still-image fallback when the f3d Python
+  bindings are missing.
+
+<br clear="right">
+
+| Dark style, 3MF with slicer settings | Light style, STEP with CAD header |
 | --- | --- |
-| Rotate (turntable, the model never flips over) | Left drag |
-| Pan | Shift + drag, or middle/right drag |
-| Zoom | Scroll, or pinch |
-| Reset view | Double-click, or the toolbar button |
-| Full-screen viewer | **Open in f3d** button |
-
-While you drag, frames render quickly; once you stop, a full-quality frame
-with SSAA and ambient occlusion replaces them.
-
-### Formats
-
-STL, STEP/STP and 3MF, plus IGES, OBJ, glTF/GLB and PLY.
-
-### Accent color
-
-The model is drawn in the GNOME accent color on a transparent background, so
-it suits light and dark style alike. An open preview re-renders when you change
-the accent.
-
-### Metadata
-
-The toolbar shows the model's dimensions. The ⓘ button opens a card with
-more details:
-
-| | |
-| --- | --- |
-| **Model** | dimensions, triangles, vertices, parts, units |
-| **File** | format, size, dates, title, designer, license, application, description |
-| **Print** (3MF from Bambu Studio, OrcaSlicer or PrusaSlicer) | printer, nozzle, layer height, filaments, process profile, and print time and weight if the file was sliced |
-| **CAD** (STEP) | schema (AP203/214/242), author, organization, exporter, CAD system |
-
-### Accent-colored thumbnails (optional)
-
-A small user service keeps f3d's grid thumbnails in the accent color too, and
-refreshes them in an open Files window when the accent changes.
-
-## Requirements
-
-- GNOME Files with **sushi ≥ 51**, the first release with a plugin API.
-- **f3d 4** with its **Python bindings** for the interactive view (tested
-  with 4.0). Without the bindings, sashimi falls back to a still image.
-- **Python 3**.
-
-On Arch Linux: `pacman -S sushi f3d`. The f3d package includes the Python
-bindings.
+| ![3MF preview in dark style](docs/images/preview-3mf.png) | ![STEP preview in light style](docs/images/preview-step-light.png) |
 
 ## Install
+
+You need GNOME Files with **sushi 51 or newer** and **f3d 4** with its Python
+bindings. On Arch Linux, that's:
+
+```sh
+sudo pacman -S sushi f3d
+```
+
+Then:
 
 ```sh
 git clone https://github.com/ffalcinelli/sashimi.git
@@ -72,67 +61,44 @@ cd sashimi
 ./install.sh --no-thumbnails  # previewer only
 ```
 
-The installer symlinks the files from the checkout, so keep the clone where it
-is. To update, run `git pull`.
+The installer links the files from the clone, so keep it where it is and
+update with `git pull`. Try it on the samples: open `docs/samples/` in Files
+and press <kbd>Space</kbd>. Run `./uninstall.sh` to remove everything.
 
-To try it, open `docs/sample-vase.stl` in Files and press <kbd>Space</kbd>.
+See [Installation](docs/installation.md) for other distributions and details.
 
-## Uninstall
+## Controls
 
-```sh
-./uninstall.sh
-```
+| Action | Mouse or touchpad |
+| --- | --- |
+| Rotate | Drag |
+| Pan | <kbd>Shift</kbd>+drag, or middle/right drag |
+| Zoom | Scroll, or pinch |
+| Reset view | Double-click, or the reset button in the toolbar |
+| Show or hide details | ⓘ button in the toolbar |
+| Open in the full f3d viewer | Last button in the toolbar |
 
-## How it works
+## Learn more
 
-```
-sushi (GJS) ── sashimi.js ── ModelView ⇄ session.js ══ pipe ══ render.py (f3d, EGL)
-                                         JSON commands ─▶
-                                         ◀─ JSON replies + raw RGBA frames
-```
+- [Usage](docs/usage.md): controls, metadata fields per format, thumbnails
+- [Architecture](docs/architecture.md): how the plugin, the render helper
+  and the thumbnail service fit together, and the helper's pipe protocol
+- [Troubleshooting](docs/troubleshooting.md)
+- [Development](docs/development.md): tests, screenshots, CI, releases
 
-- **`src/sashimi.js`** is the plugin entry point. At startup, sushi imports
-  every top-level module in `~/.local/share/sushi/plugins-1/`. A module that
-  exports `contentTypes` and a `Klass` implementing sushi's `Renderer`
-  interface becomes the previewer for those MIME types.
-- **`src/sashimi/render.py`** runs once per preview and keeps the model loaded
-  in f3d through its Python bindings, rendering offscreen with EGL. It owns
-  the turntable camera, applies the thumbnail look (material, HDRI lighting,
-  tone mapping) and streams frames back. It also reads the metadata, using
-  only the standard library: 3MF is a zip with XML and JSON configs, and
-  STEP has a text header. The bounding box comes from f3d's
-  `print_scene_info` output. Some f3d builds link jemalloc and fail with
-  "cannot allocate memory in static TLS block" on import; when that happens,
-  the helper re-executes itself with jemalloc preloaded.
-- **`src/sashimi/view.js`** draws the frames and turns gestures into camera
-  commands. It keeps at most one render in flight, merging the input that
-  arrives in the meantime.
-- **`src/sashimi/static.js`** is the fallback: it renders a single still image
-  with the `f3d` CLI and caches it in `~/.cache/sashimi/`.
-- **`src/sashimi-accent-sync.py`** runs as the `sashimi-accent-sync.service`
-  user unit. It sets `--color` (and `--coloring-mode=material`, so STEP files
-  don't use their own colors) in `~/.local/share/thumbnailers/f3d-plugin-*`
-  and deletes cached thumbnails of 3D models. To make an open Files window
-  redraw them, it moves each affected model's modification time forward by
-  one second, then restores the exact original timestamp three seconds
-  later. Files only re-thumbnails a file when its timestamp changes.
-  - **Thumbnailers you don't have:** the service creates them from the
-    system ones and marks them as managed.
-  - **Thumbnailers you wrote yourself:** the service changes only the
-    coloring options.
+## Contributing
 
-## Troubleshooting
-
-- **Logs:** run `journalctl --user -f` while you press <kbd>Space</kbd>.
-  Messages start with `sashimi:`.
-- **Changes to the plugin don't show up:** sushi stays running after the
-  first preview. Restart it with `pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer'`.
-- **"interactive preview unavailable, showing a still image":** the f3d
-  Python bindings couldn't be loaded. Check with
-  `python3 -c 'import f3d'`.
-- **Thumbnails still in the old color:** Files keeps thumbnails it already
-  showed in memory. Restart it once with `nautilus -q`.
+Bug reports, ideas and pull requests are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md). This project follows the
+[GNOME Code of Conduct](https://conduct.gnome.org/).
 
 ## License
 
-GPL-2.0-or-later, the same as sushi, whose plugin API this project uses.
+sashimi is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See [LICENSE](LICENSE).
+
+The sample models in [`docs/samples/`](docs/samples/) were made for this
+project and are dedicated to the public domain
+([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)).

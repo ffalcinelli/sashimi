@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an idea for sashimi
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe what you're trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could sashimi help?
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
