@@ -89,23 +89,6 @@ The installer changes only files in your home directory:
 It also stops sushi if it is running, so the next preview loads the new
 version.
 
-### Arch Linux (AUR)
-
-```sh
-yay -S sashimi      # or any other AUR helper
-```
-
-The package installs sashimi system-wide, in `/usr/lib/sushi/plugins-1/`.
-The accent-colored thumbnails are a per-user service. Turn them on as your
-user:
-
-```sh
-systemctl --user enable --now sashimi-accent-sync.service
-```
-
-If you also installed sashimi in your home directory, the copy in your home
-takes precedence.
-
 ### From a clone
 
 ```sh
@@ -140,7 +123,14 @@ make install PREFIX=/usr DESTDIR="$pkgdir"
 plugin directory your sushi was built with: sushi only looks in that one
 directory, which is `/usr/lib/sushi/plugins-1` on Arch Linux. Don't enable the
 user unit globally; leave it to each user, as it changes files in their
-home.
+home. Each user turns the accent-colored thumbnails on with:
+
+```sh
+systemctl --user enable --now sashimi-accent-sync.service
+```
+
+If a user also installed sashimi in their home directory, the copy in their
+home takes precedence.
 
 Release tarballs are at
 `https://github.com/ffalcinelli/sashimi/releases/download/vX.Y.Z/sashimi-X.Y.Z.tar.gz`,
@@ -152,8 +142,8 @@ is a complete example.
 
 There are three sample models in
 [`docs/samples/`](https://github.com/ffalcinelli/sashimi/tree/main/docs/samples)
-in the repository, and in `/usr/share/doc/sashimi/samples/` with the AUR
-package:
+in the repository, and in `$PREFIX/share/doc/sashimi/samples/` after
+`make install`:
 
 | File | Shows |
 | --- | --- |
@@ -176,11 +166,12 @@ cache in `~/.cache/sashimi`, and the thumbnailers that sashimi created.
 Thumbnailer files that you wrote yourself are kept; sashimi only changed
 their color options.
 
-With the AUR package, first restore the thumbnails as your user, if you
-turned them on, then remove the package:
+With a system-wide install, first restore the thumbnails as your user, if
+you turned them on, then remove the files with the same `PREFIX` you
+installed with (or remove the package, if you built one):
 
 ```sh
 systemctl --user disable --now sashimi-accent-sync.service
 sashimi-accent-sync --remove
-sudo pacman -R sashimi
+sudo make uninstall PREFIX=/usr
 ```

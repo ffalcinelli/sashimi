@@ -28,7 +28,7 @@ First public release.
   (`--version` to pick one) and uninstalls (`--uninstall`). `--link` keeps
   the symlinked install for development.
 - `make install` with `PREFIX`/`DESTDIR` for system-wide packages, and an
-  Arch Linux package (AUR `sashimi`).
+  Arch Linux PKGBUILD in `packaging/arch/`.
 - Release workflow: a `vX.Y.Z` tag publishes the release tarball and its
   checksum.
 - Tests, CI and documentation site.

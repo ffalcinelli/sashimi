@@ -74,12 +74,6 @@ curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh
 Add `bash -s -- --no-thumbnails` to install only the previewer, without the
 accent-colored thumbnails.
 
-**Arch Linux:** sashimi is also in the AUR, installed system-wide:
-
-```sh
-yay -S sashimi
-```
-
 **From a clone:** `git clone https://github.com/ffalcinelli/sashimi.git`,
 then `./install.sh` in it (`./install.sh --link` to work on the code).
 

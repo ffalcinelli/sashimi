@@ -30,8 +30,8 @@ the next <kbd>Space</kbd> starts it normally again.
   ```
 
   You should see `sashimi.js` and `sashimi`. If they are missing, or are
-  broken links into a clone you moved, run the installer again. With the AUR
-  package, look in `/usr/lib/sushi/plugins-1/` instead.
+  broken links into a clone you moved, run the installer again. With a
+  system-wide install, look in `/usr/lib/sushi/plugins-1/` instead.
 - Check sushi's version. The plugin API arrived in sushi 51. With an older
   sushi, the plugin can't load.
 - Check that f3d is installed: `f3d --version`. Without it, sashimi doesn't
@@ -59,7 +59,7 @@ The journal says `sashimi: interactive preview unavailable, showing a still imag
 the f3d Python bindings couldn't be loaded. Check with:
 
 ```sh
-~/.local/share/sushi/plugins-1/sashimi/render.py --check   # or /usr/lib/sushi/plugins-1/… with the AUR package
+~/.local/share/sushi/plugins-1/sashimi/render.py --check   # or /usr/lib/sushi/plugins-1/… with a system-wide install
 ```
 
 It prints the f3d version when the bindings work.
