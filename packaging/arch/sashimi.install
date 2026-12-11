@@ -1,0 +1,25 @@
+post_install() {
+  cat <<'MSG'
+==> sashimi: select a 3D model in GNOME Files and press Space.
+    If sushi was already running, restart it once:
+      pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer'
+    For f3d thumbnails in your GNOME accent color, run as your user:
+      systemctl --user enable --now sashimi-accent-sync.service
+MSG
+}
+
+post_upgrade() {
+  cat <<'MSG'
+==> sashimi: restart sushi to load the new version:
+      pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer'
+MSG
+}
+
+pre_remove() {
+  cat <<'MSG'
+==> sashimi: if you enabled the accent-colored thumbnails, run as your user
+    before removing (or right after) to restore the stock f3d thumbnailers:
+      systemctl --user disable --now sashimi-accent-sync.service
+      sashimi-accent-sync --remove
+MSG
+}

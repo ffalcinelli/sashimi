@@ -1,12 +1,13 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). sashimi is still
+in its 0.0.x phase: any release may change or break things, so read the
+entries before updating.
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-11
+## [0.0.1] - 2026-12-11
 
 First public release.
 
@@ -22,7 +23,15 @@ First public release.
 - Still-image fallback when the f3d Python bindings are unavailable.
 - `sashimi-accent-sync` user service that keeps f3d thumbnails in the accent
   color and refreshes them in open GNOME Files windows.
-- Install and uninstall scripts, tests, CI and documentation site.
+- One-line installer (`curl … | bash`) that downloads the latest release,
+  verifies its checksum and copies it into `~/.local`; it also updates
+  (`--version` to pick one) and uninstalls (`--uninstall`). `--link` keeps
+  the symlinked install for development.
+- `make install` with `PREFIX`/`DESTDIR` for system-wide packages, and an
+  Arch Linux package (AUR `sashimi`).
+- Release workflow: a `vX.Y.Z` tag publishes the release tarball and its
+  checksum.
+- Tests, CI and documentation site.
 
-[Unreleased]: https://github.com/ffalcinelli/sashimi/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/ffalcinelli/sashimi/releases/tag/v0.1.0
+[Unreleased]: https://github.com/ffalcinelli/sashimi/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/ffalcinelli/sashimi/releases/tag/v0.0.1

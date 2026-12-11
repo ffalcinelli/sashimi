@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=%h/.local/bin/sashimi-accent-sync --watch
+ExecStart=@bindir@/sashimi-accent-sync --watch
 Restart=on-failure
 RestartSec=5
 

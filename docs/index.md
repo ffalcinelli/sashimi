@@ -34,15 +34,16 @@ viewer.
 
 ## Get started
 
+With sushi 51+ and f3d 4 installed (`sudo pacman -S sushi f3d` on Arch
+Linux), run:
+
 ```sh
-git clone https://github.com/ffalcinelli/sashimi.git
-cd sashimi
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash
 ```
 
-Then open the `docs/samples/` folder of the clone in Files and press
-<kbd>Space</kbd> on a model. The [Installation](installation.md) page lists
-the requirements and options.
+Then select a 3D model in Files and press <kbd>Space</kbd>. On Arch Linux you
+can also `yay -S sashimi`. The [Installation](installation.md) page lists
+the requirements, options, sample models and other ways to install.
 
 ## License
 
