@@ -22,7 +22,8 @@ stdin EOF.
          followed by H*S bytes of RGBA, bottom row first
   any failure -> {"type": "error", "message": M}
 
-Run as `render.py --info PATH` to print only the file metadata (no f3d).
+Run as `render.py --info PATH` to print only the file metadata (no f3d),
+or `render.py --check` to test that the f3d bindings load.
 """
 
 import html
@@ -34,8 +35,8 @@ import re
 import struct
 import sys
 import time
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 # Dates follow the user's locale. Numbers too, but LC_NUMERIC must stay "C"
@@ -551,6 +552,10 @@ def serve():
 
 
 def main():
+    if sys.argv[1:] == ["--check"]:
+        f3d = import_f3d()
+        print(f"f3d {f3d.Engine.get_lib_info().version}")
+        return 0
     if len(sys.argv) == 3 and sys.argv[1] == "--info":
         print(json.dumps(info_reply(parse_metadata(sys.argv[2])), indent=2, ensure_ascii=False))
         return 0

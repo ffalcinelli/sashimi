@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: ruff
+        run: uvx ruff check --output-format=github .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: ESLint
+        run: |
+          npm ci
+          npx eslint .
+      - name: shellcheck
+        run: shellcheck install.sh uninstall.sh tools/*.sh
+
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (f3d tests are skipped here)
+        run: python -m unittest discover -s tests -v
+
+  integration:
+    # Real sushi, f3d and gjs from the Arch Linux repositories, under Xvfb.
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git python f3d sushi gjs libadwaita mesa xorg-server-xvfb ttf-dejavu
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          pacman -Q sushi f3d gjs libadwaita mesa
+          python3 src/sashimi/render.py --check
+      - name: Install sashimi
+        run: ./install.sh --no-thumbnails
+      - name: Test suite
+        run: xvfb-run -a tools/run-tests.sh

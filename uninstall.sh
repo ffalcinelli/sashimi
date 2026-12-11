@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Fabio Falcinelli
+#
 # Remove everything install.sh set up. Thumbnailers you wrote yourself in
 # ~/.local/share/thumbnailers are left in place; only managed copies are removed.
 set -euo pipefail

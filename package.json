@@ -1,0 +1,14 @@
+{
+  "name": "sashimi",
+  "private": true,
+  "description": "Lint tooling for the sashimi GJS code (not needed at runtime)",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5"
+  }
+}

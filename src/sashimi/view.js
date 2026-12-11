@@ -92,6 +92,12 @@ export class ModelView extends Gtk.Widget {
         this.add_controller(click);
     }
 
+    /** Turn the camera (degrees); used by tools and could back keyboard control. */
+    orbit(azimuth, elevation = 0) {
+        this.#session.send({cmd: 'orbit', azimuth, elevation});
+        this.#request('fast');
+    }
+
     zoom(factor) {
         this.#session.send({cmd: 'zoom', factor});
         this.#request('fast');
@@ -110,8 +116,8 @@ export class ModelView extends Gtk.Widget {
     /** Device-pixel size to render at for the current allocation. */
     renderSize() {
         const scale = this.get_native()?.get_surface()?.get_scale() ?? this.get_scale_factor();
-        let w = Math.max(1, this.get_width()) * scale;
-        let h = Math.max(1, this.get_height()) * scale;
+        const w = Math.max(1, this.get_width()) * scale;
+        const h = Math.max(1, this.get_height()) * scale;
         const k = Math.min(1, Math.sqrt(MAX_PIXELS / (w * h)));
         return [Math.round(w * k), Math.round(h * k)];
     }

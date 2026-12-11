@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Fabio Falcinelli
+#
 # Install sashimi, the 3D model previewer for GNOME Files (a sushi plugin),
 # and, unless --no-thumbnails is given, the service that keeps f3d
 # thumbnails in the GNOME accent color.
@@ -17,7 +20,7 @@ with_thumbnails=1
 for arg in "$@"; do
     case "$arg" in
         --no-thumbnails) with_thumbnails=0 ;;
-        -h|--help) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        -h|--help) sed -n '5,10s/^# \{0,1\}//p' "$0"; exit 0 ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -35,7 +38,7 @@ if command -v gresource >/dev/null; then
     [ "$found" = 1 ] || warn "this sushi does not seem to have the plugin API (sushi >= 51 needed)"
 fi
 
-python3 -c 'import f3d' 2>/dev/null || LD_PRELOAD="$(ldconfig -p | awk '/libjemalloc.so/{print $NF; exit}')" python3 -c 'import f3d' 2>/dev/null \
+python3 -I "$SRC/src/sashimi/render.py" --check >/dev/null 2>&1 \
     || warn "f3d Python bindings not found: previews will be still images, not interactive"
 
 mkdir -p "$PLUGINS"

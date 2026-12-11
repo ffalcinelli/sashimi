@@ -49,6 +49,7 @@ MARKER = ("# Managed by sashimi (sashimi-accent-sync). "
           "Delete this file to restore the system thumbnailer.\n")
 COLOR_RE = re.compile(r"--color=#[0-9a-fA-F]{6}")
 SCHEMA, KEY = "org.gnome.desktop.interface", "accent-color"
+POKE_SETTLE = 3.0  # seconds before restoring the bumped mtimes
 
 
 def log(msg):
@@ -170,7 +171,7 @@ def purge_model_thumbnails():
     return removed
 
 
-def poke(paths, settle=3.0):
+def poke(paths, settle=None):
     """Make a running file manager re-thumbnail these files.
 
     Files ignores attribute changes that leave the modification time as it
@@ -190,7 +191,7 @@ def poke(paths, settle=3.0):
             pass
     if not bumped:
         return
-    time.sleep(settle)
+    time.sleep(POKE_SETTLE if settle is None else settle)
     for path, original, new, size in bumped:
         try:
             st = os.stat(path)
