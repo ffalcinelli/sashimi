@@ -57,12 +57,12 @@ export class InfoCard extends Gtk.ScrolledWindow {
             hscrollbar_policy: Gtk.PolicyType.NEVER,
             propagate_natural_height: true,
             propagate_natural_width: true,
-            max_content_height: 520,
-            halign: Gtk.Align.END,
+            max_content_height: 640,
+            hexpand: false,
             valign: Gtk.Align.START,
             margin_top: 12,
             margin_end: 12,
-            margin_bottom: 72,
+            margin_bottom: 64,  // clear of sushi's bottom toolbar
             visible: false,
             css_classes: ['osd', 'sashimi-card'],
         });
@@ -128,7 +128,8 @@ export class Toolbar extends Gtk.Box {
         });
         this.append(this._dims);
 
-        this._info = osdButton('dialog-information-symbolic', 'Show details', Gtk.ToggleButton);
+        this._info = osdButton('dialog-information-symbolic', 'Show or hide details', Gtk.ToggleButton);
+        this._info.set_active(true);  // details are shown by default
         this._info.connect('toggled', b => onToggleInfo(b.get_active()));
         this.append(this._info);
 

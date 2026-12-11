@@ -53,7 +53,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
 
     #file;
     #fileInfo;
-    #overlay;
+    #content;
     #card;
     #toolbar;
     #session = null;
@@ -65,10 +65,14 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
         this.#file = file;
         this.#fileInfo = fileInfo;
 
-        this.#overlay = new Gtk.Overlay();
-        this.set_child(this.#overlay);
+        // [ 3D view | details panel ]: the panel sits beside the model so it
+        // never covers it; hiding it gives the view the full width.
+        this.#content = new Adw.Bin({hexpand: true, vexpand: true});
         this.#card = new InfoCard();
-        this.#overlay.add_overlay(this.#card);
+        const box = new Gtk.Box();
+        box.append(this.#content);
+        box.append(this.#card);
+        this.set_child(box);
         this.#toolbar = new Toolbar({
             onReset: () => this.#view?.reset(),
             onToggleInfo: active => this.#card.set_visible(active),
@@ -120,7 +124,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
             ];
             view.start(size);
         });
-        this.#overlay.set_child(view);
+        this.#content.set_child(view);
         this.#toolbar.setInteractive(true);
         this.markReady();
     }
@@ -138,7 +142,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
             paintable: texture,
             content_fit: Gtk.ContentFit.CONTAIN,
         });
-        this.#overlay.set_child(this.#picture);
+        this.#content.set_child(this.#picture);
         this.#toolbar.setInteractive(false);
         if (info)
             this.#setInfo(info);
@@ -148,6 +152,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
     #setInfo(info) {
         this.#card.setInfo(info);
         this.#toolbar.setInfo(info);
+        this.#card.set_visible(this.#toolbar.infoActive && !!info?.sections?.length);
     }
 
     #onAccentChanged() {
