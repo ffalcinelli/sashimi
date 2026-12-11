@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>sashimi</title>
+  <defs>
+    <linearGradient id="salmon" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#ffbe6f"/>
+      <stop offset="0.45" stop-color="#ffa348"/>
+      <stop offset="1" stop-color="#f66151"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e66100"/>
+      <stop offset="1" stop-color="#c01c28"/>
+    </linearGradient>
+    <path id="face" d="M30 104 L86 104 L110 26 C113 15 107 8 96 8 L62 8 C53 8 49 13 47 20 Z"/>
+    <clipPath id="face-clip"><use href="#face"/></clipPath>
+  </defs>
+  <!-- board -->
+  <rect x="4" y="100" width="120" height="22" rx="7" fill="#3d3846"/>
+  <rect x="4" y="96" width="120" height="18" rx="7" fill="#5e5c64"/>
+  <!-- cut edge, then the slice -->
+  <path d="M30 104 L18 99 L36 18 C38 10 45 6 54 7 L62 8 C53 8 49 13 47 20 Z" fill="url(#edge)"/>
+  <use href="#face" fill="url(#salmon)"/>
+  <g clip-path="url(#face-clip)" fill="none" stroke="#fff6f0" stroke-width="9" stroke-linecap="round">
+    <path d="M20 82 Q 66 74 120 82"/>
+    <path d="M20 56 Q 66 48 120 56"/>
+    <path d="M20 30 Q 66 22 120 30"/>
+  </g>
+</svg>

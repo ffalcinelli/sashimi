@@ -1,4 +1,6 @@
-# sashimi 🍣
+![](images/logo.svg){ width="128" height="128" align="right" }
+
+# sashimi
 
 **Interactive 3D model previews for GNOME Files.** Select an STL, STEP or 3MF
 file, press <kbd>Space</kbd>, and drag to turn the model around. It's drawn in
@@ -44,6 +46,15 @@ curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh
 Then select a 3D model in Files and press <kbd>Space</kbd>. On Arch Linux you
 can also `yay -S sashimi`. The [Installation](installation.md) page lists
 the requirements, options, sample models and other ways to install.
+
+## Why sashimi?
+
+GNOME Files previews files with **sushi**, so a plugin for it had to be on
+the same menu. Sashimi is thin slices of raw fish, and 3D printing is all
+about slices too: before printing, a *slicer* such as PrusaSlicer, Bambu
+Studio or OrcaSlicer cuts every model into thin layers. sashimi shows you the
+model before it gets sliced, and for 3MF projects, the slicer settings it
+will be sliced with. 🍣
 
 ## License
 

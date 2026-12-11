@@ -1,9 +1,15 @@
-# sashimi 🍣
+<p align="center">
+  <img src="docs/images/logo.svg" width="128" height="128" alt="">
+</p>
 
-[![CI](https://github.com/ffalcinelli/sashimi/actions/workflows/ci.yml/badge.svg)](https://github.com/ffalcinelli/sashimi/actions/workflows/ci.yml)
-[![Docs](https://github.com/ffalcinelli/sashimi/actions/workflows/docs.yml/badge.svg)](https://ffalcinelli.github.io/sashimi/)
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![sushi 51+](https://img.shields.io/badge/GNOME%20Files-sushi%2051%2B-4a86cf?logo=gnome&logoColor=white)](https://gitlab.gnome.org/GNOME/sushi)
+<h1 align="center">sashimi</h1>
+
+<p align="center">
+  <a href="https://github.com/ffalcinelli/sashimi/actions/workflows/ci.yml"><img src="https://github.com/ffalcinelli/sashimi/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://ffalcinelli.github.io/sashimi/"><img src="https://github.com/ffalcinelli/sashimi/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
+  <a href="https://gitlab.gnome.org/GNOME/sushi"><img src="https://img.shields.io/badge/GNOME%20Files-sushi%2051%2B-4a86cf?logo=gnome&amp;logoColor=white" alt="sushi 51+"></a>
+</p>
 
 **Interactive 3D model previews for GNOME Files.** Select an STL, STEP or 3MF
 file, press <kbd>Space</kbd>, and drag to turn the model around. It's drawn in
@@ -105,6 +111,15 @@ for other distributions, packaging and details.
 Bug reports, ideas and pull requests are welcome. Please read
 [CONTRIBUTING.md](CONTRIBUTING.md). This project follows the
 [GNOME Code of Conduct](https://conduct.gnome.org/).
+
+## Why sashimi?
+
+GNOME Files previews files with **sushi**, so a plugin for it had to be on
+the same menu. Sashimi is thin slices of raw fish, and 3D printing is all
+about slices too: before printing, a *slicer* such as PrusaSlicer, Bambu
+Studio or OrcaSlicer cuts every model into thin layers. sashimi shows you the
+model before it gets sliced, and for 3MF projects, the slicer settings it
+will be sliced with. 🍣
 
 ## License
 
