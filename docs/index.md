@@ -43,9 +43,9 @@ Linux), run:
 curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash
 ```
 
-Then select a 3D model in Files and press <kbd>Space</kbd>. On Arch Linux you
-can also `yay -S sashimi`. The [Installation](installation.md) page lists
-the requirements, options, sample models and other ways to install.
+Then select a 3D model in Files and press <kbd>Space</kbd>. The
+[Installation](installation.md) page lists the requirements, options, sample
+models and other ways to install.
 
 ## Why sashimi?
 

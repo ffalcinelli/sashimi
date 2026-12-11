@@ -1,8 +1,9 @@
 # Maintainer: Fabio Falcinelli <https://github.com/ffalcinelli>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Reference copy of the AUR package: https://aur.archlinux.org/packages/sashimi
-# See docs/development.md ("Releases") for how to update and publish it.
+# Not on the AUR yet: AUR account registration is paused. Build it locally
+# with `makepkg -si` once the release it points to exists. See
+# docs/development.md ("Releases") for how to update and publish it.
 
 pkgname=sashimi
 pkgver=0.0.1

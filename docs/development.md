@@ -10,7 +10,7 @@ data/                       systemd user unit (template)
 tests/                      unit, protocol and plugin smoke tests
 tools/                      test runner, sample generator, screenshot tool
 docs/                       this site (MkDocs), images, sample models
-packaging/arch/             the AUR package
+packaging/arch/             the Arch package (not on the AUR yet)
 install.sh                  per-user installer (also run as `curl … | bash`)
 Makefile                    system-wide install, release tarball
 VERSION                     the current version
@@ -145,7 +145,8 @@ The hero image, `preview-stl.png`, is a real screenshot of GNOME Files.
    `git push origin vX.Y.Z`. The release workflow publishes the release. The
    one-line installer picks it up at once, since it installs the latest
    release.
-3. Update the AUR package, from a clone of
+3. Update the AUR package (skip this until the package is on the AUR),
+   from a clone of
    `ssh://aur@aur.archlinux.org/sashimi.git` with the files of
    `packaging/arch/` copied in:
 
