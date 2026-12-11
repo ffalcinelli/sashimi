@@ -23,8 +23,8 @@ file that shows the same problem.
 ## Changing the code
 
 1. Fork the repository and create a branch.
-2. Install from your clone with `./install.sh`. The plugin is symlinked, so
-   your edits are live once sushi restarts:
+2. Install from your clone with `./install.sh --link`. The plugin is
+   symlinked, so your edits are live once sushi restarts:
    `pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer'`.
 3. Run the tests and linters (see
    [Development](docs/development.md)):

@@ -52,20 +52,34 @@ bindings. On Arch Linux, that's:
 sudo pacman -S sushi f3d
 ```
 
-Then:
+Then install sashimi in your home directory, with no root access needed:
 
 ```sh
-git clone https://github.com/ffalcinelli/sashimi.git
-cd sashimi
-./install.sh                  # previewer + accent-colored thumbnails
-./install.sh --no-thumbnails  # previewer only
+curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash
 ```
 
-The installer links the files from the clone, so keep it where it is and
-update with `git pull`. Try it on the samples: open `docs/samples/` in Files
-and press <kbd>Space</kbd>. Run `./uninstall.sh` to remove everything.
+This downloads the latest release, checks its checksum and copies it into
+`~/.local`. Run the same command again to update. To remove everything:
 
-See [Installation](docs/installation.md) for other distributions and details.
+```sh
+curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash -s -- --uninstall
+```
+
+Add `bash -s -- --no-thumbnails` to install only the previewer, without the
+accent-colored thumbnails.
+
+**Arch Linux:** sashimi is also in the AUR, installed system-wide:
+
+```sh
+yay -S sashimi
+```
+
+**From a clone:** `git clone https://github.com/ffalcinelli/sashimi.git`,
+then `./install.sh` in it (`./install.sh --link` to work on the code).
+
+Try it on the [sample models](docs/samples/): download one, select it in
+Files and press <kbd>Space</kbd>. See [Installation](docs/installation.md)
+for other distributions, packaging and details.
 
 ## Controls
 

@@ -1,0 +1,28 @@
+# Maintainer: Fabio Falcinelli <https://github.com/ffalcinelli>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Reference copy of the AUR package: https://aur.archlinux.org/packages/sashimi
+# See docs/development.md ("Releases") for how to update and publish it.
+
+pkgname=sashimi
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='Interactive 3D model previews (STL, STEP, 3MF) for GNOME Files, rendered with f3d'
+arch=(any)
+url='https://github.com/ffalcinelli/sashimi'
+license=(GPL-3.0-or-later)
+depends=(sushi f3d python)
+makedepends=(make)
+install=sashimi.install
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')  # set by `updpkgsums` when the release exists
+
+check() {
+  cd "$pkgname-$pkgver"
+  python -m unittest discover -s tests
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+}

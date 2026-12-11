@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:  # from release.yml, before a release is published
 
 permissions:
   contents: read
@@ -54,7 +55,7 @@ jobs:
       - name: Install dependencies
         run: |
           pacman -Syu --noconfirm --needed \
-            git python f3d sushi gjs libadwaita mesa xorg-server-xvfb ttf-dejavu
+            git make python f3d sushi gjs libadwaita mesa xorg-server-xvfb ttf-dejavu
       - uses: actions/checkout@v7
       - name: Versions
         run: |
@@ -64,3 +65,24 @@ jobs:
         run: ./install.sh --no-thumbnails
       - name: Test suite
         run: xvfb-run -a tools/run-tests.sh
+      - name: Smoke test the installed copy
+        run: |
+          plugins="$HOME/.local/share/sushi/plugins-1"
+          test -f "$plugins/sashimi.js" && test ! -L "$plugins/sashimi.js"
+          test -x "$plugins/sashimi/render.py"
+          xvfb-run -a gjs -m tests/plugin_smoke.js "$plugins/sashimi.js"
+      - name: Install from a release tarball, as `curl | bash` does
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          ./install.sh --uninstall
+          make dist
+          bash -s -- --from dist/sashimi-*.tar.gz --no-thumbnails < install.sh
+          test "$(cat ~/.local/share/sushi/plugins-1/sashimi/VERSION)" = "$(cat VERSION)"
+          ./uninstall.sh
+          test -z "$(ls -A ~/.local/share/sushi/plugins-1)"
+      - name: System-wide install (make install)
+        run: |
+          make install PREFIX=/usr
+          xvfb-run -a gjs -m tests/plugin_smoke.js /usr/lib/sushi/plugins-1/sashimi.js
+          make uninstall PREFIX=/usr
+          test ! -e /usr/lib/sushi/plugins-1/sashimi.js && test ! -e /usr/bin/sashimi-accent-sync

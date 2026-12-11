@@ -41,35 +41,119 @@ doesn't exist there.
 
 ## Install
 
+### In your home directory (any distribution)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash
+```
+
+The installer downloads the latest
+[release](https://github.com/ffalcinelli/sashimi/releases), checks it
+against its published SHA-256 checksum, and copies it into your home
+directory. It needs no root access. It checks the requirements first and
+tells you what is missing. Run the same command again to update: it says
+which version you had and which one you have now.
+
+To read the script before running it:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh
+less install.sh
+bash install.sh
+```
+
+Options go after `bash -s --` when piping, or after the script name:
+
+| Option | Effect |
+| --- | --- |
+| `--no-thumbnails` | install only the previewer; your thumbnails stay as f3d draws them |
+| `--version X.Y.Z` | install that release instead of the latest |
+| `--uninstall` | remove everything sashimi installed (see [Uninstall](#uninstall)) |
+| `--link` | from a clone only: symlink the files instead of copying them (for development) |
+
+For example:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash -s -- --no-thumbnails
+```
+
+The installer changes only files in your home directory:
+
+| Path | What |
+| --- | --- |
+| `~/.local/share/sushi/plugins-1/sashimi.js` and `sashimi/` | the sushi plugin |
+| `~/.local/bin/sashimi-accent-sync` | the thumbnail color service |
+| `~/.config/systemd/user/sashimi-accent-sync.service` | its user unit, enabled and started |
+| `~/.local/share/thumbnailers/f3d-plugin-*.thumbnailer` | f3d thumbnailers with your accent color |
+
+It also stops sushi if it is running, so the next preview loads the new
+version.
+
+### Arch Linux (AUR)
+
+```sh
+yay -S sashimi      # or any other AUR helper
+```
+
+The package installs sashimi system-wide, in `/usr/lib/sushi/plugins-1/`.
+The accent-colored thumbnails are a per-user service. Turn them on as your
+user:
+
+```sh
+systemctl --user enable --now sashimi-accent-sync.service
+```
+
+If you also installed sashimi in your home directory, the copy in your home
+takes precedence.
+
+### From a clone
+
 ```sh
 git clone https://github.com/ffalcinelli/sashimi.git
 cd sashimi
 ./install.sh
 ```
 
-`install.sh` changes only files in your home directory, and needs no root
-access:
+This installs the version in the clone, with the same options as above.
+`./install.sh --link` links the files instead of copying them, so your edits
+are live once sushi restarts, and `git pull` updates the install. Keep the
+clone where it is in that case.
 
-| Path | What |
-| --- | --- |
-| `~/.local/share/sushi/plugins-1/sashimi.js` and `sashimi/` | the sushi plugin (symlinks into the clone) |
-| `~/.local/bin/sashimi-accent-sync` | the thumbnail color service (symlink) |
-| `~/.config/systemd/user/sashimi-accent-sync.service` | its user unit, enabled and started |
-| `~/.local/share/thumbnailers/f3d-plugin-*.thumbnailer` | f3d thumbnailers with your accent color |
+### For packagers
 
-Because the plugin is linked from the clone, keep the clone where it is. To
-update, run `git pull`: the next preview uses the new code once sushi
-restarts (the installer restarts it for you; see
-[Troubleshooting](troubleshooting.md#changes-dont-show-up) otherwise).
+`make install` installs sashimi system-wide, under `PREFIX` (default
+`/usr/local`) and `DESTDIR`:
 
-### Options
+```sh
+make install PREFIX=/usr DESTDIR="$pkgdir"
+```
 
-- `./install.sh --no-thumbnails` installs only the previewer. Your thumbnails
-  stay as f3d draws them.
+| Variable | Default | What |
+| --- | --- | --- |
+| `SUSHI_PLUGINDIR` | `$(LIBDIR)/sushi/plugins-1` | the sushi plugin |
+| `BINDIR` | `$(PREFIX)/bin` | `sashimi-accent-sync` |
+| `SYSTEMD_USERUNITDIR` | `$(LIBDIR)/systemd/user` | the user unit, pointing at `BINDIR` |
+| `DOCDIR` | `$(PREFIX)/share/doc/sashimi` | README, changelog, sample models |
+| `LICENSEDIR` | `$(PREFIX)/share/licenses/sashimi` | the license |
+
+`LIBDIR` defaults to `$(PREFIX)/lib`. `SUSHI_PLUGINDIR` must be the system
+plugin directory your sushi was built with: sushi only looks in that one
+directory, which is `/usr/lib/sushi/plugins-1` on Arch Linux. Don't enable the
+user unit globally; leave it to each user, as it changes files in their
+home.
+
+Release tarballs are at
+`https://github.com/ffalcinelli/sashimi/releases/download/vX.Y.Z/sashimi-X.Y.Z.tar.gz`,
+with a `.sha256` file next to them. `make check` runs the tests.
+[`packaging/arch/PKGBUILD`](https://github.com/ffalcinelli/sashimi/blob/main/packaging/arch/PKGBUILD)
+is a complete example.
 
 ## Try it
 
-The clone contains three sample models in `docs/samples/`:
+There are three sample models in
+[`docs/samples/`](https://github.com/ffalcinelli/sashimi/tree/main/docs/samples)
+in the repository, and in `/usr/share/doc/sashimi/samples/` with the AUR
+package:
 
 | File | Shows |
 | --- | --- |
@@ -77,14 +161,26 @@ The clone contains three sample models in `docs/samples/`:
 | `sample-vase.3mf` | a 3MF project with slicer settings (the **Print** section) |
 | `sample-bracket.step` | a STEP AP214 part from build123d (the **CAD** section) |
 
-Open the folder in Files, select a model and press <kbd>Space</kbd>.
+Open their folder in Files, select a model and press <kbd>Space</kbd>.
 
 ## Uninstall
 
+If you installed sashimi in your home directory:
+
 ```sh
-./uninstall.sh
+curl -fsSL https://raw.githubusercontent.com/ffalcinelli/sashimi/main/install.sh | bash -s -- --uninstall
 ```
 
-This removes the plugin, the service, the cache in `~/.cache/sashimi`, and the
-thumbnailers that sashimi created. Thumbnailer files that you wrote yourself
-are kept; sashimi only changed their color options.
+or `./uninstall.sh` from a clone. This removes the plugin, the service, the
+cache in `~/.cache/sashimi`, and the thumbnailers that sashimi created.
+Thumbnailer files that you wrote yourself are kept; sashimi only changed
+their color options.
+
+With the AUR package, first restore the thumbnails as your user, if you
+turned them on, then remove the package:
+
+```sh
+systemctl --user disable --now sashimi-accent-sync.service
+sashimi-accent-sync --remove
+sudo pacman -R sashimi
+```

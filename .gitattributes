@@ -1,0 +1,10 @@
+# Files left out of release tarballs (`make dist`, and GitHub's tag archives).
+/.github/               export-ignore
+/.gitattributes         export-ignore
+/.gitignore             export-ignore
+/docs/images/           export-ignore
+/docs/requirements.txt  export-ignore
+/mkdocs.yml             export-ignore
+/package.json           export-ignore
+/package-lock.json      export-ignore
+/eslint.config.js       export-ignore

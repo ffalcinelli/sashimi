@@ -6,14 +6,18 @@
 src/sashimi.js              sushi plugin entry point
 src/sashimi/                plugin modules and the render helper (render.py)
 src/sashimi-accent-sync.py  thumbnail color service
-data/                       systemd user unit
+data/                       systemd user unit (template)
 tests/                      unit, protocol and plugin smoke tests
 tools/                      test runner, sample generator, screenshot tool
 docs/                       this site (MkDocs), images, sample models
+packaging/arch/             the AUR package
+install.sh                  per-user installer (also run as `curl … | bash`)
+Makefile                    system-wide install, release tarball
+VERSION                     the current version
 ```
 
-`install.sh` links `src/` into place, so edits in the clone are live once
-sushi restarts:
+`./install.sh --link` links `src/` into place, so edits in the clone are live
+once sushi restarts:
 
 ```sh
 pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer'
@@ -36,7 +40,33 @@ runs, in order:
 | `tests/plugin_smoke.js` | gjs, sushi, f3d, a display | loads the plugin through sushi's API, previews each sample, checks the fallback |
 
 Tests whose requirements are missing are skipped. Without a display, run
-`xvfb-run -a tools/run-tests.sh`.
+`xvfb-run -a tools/run-tests.sh`. `make check` does the same.
+
+The smoke test can also check an installed copy of the plugin:
+
+```sh
+gjs -m tests/plugin_smoke.js ~/.local/share/sushi/plugins-1/sashimi.js
+```
+
+## Testing the installers
+
+`make dist` builds the release tarball from `HEAD` in `dist/`.
+`install.sh --from` installs from a given tarball, which is how to test the
+`curl | bash` path without a published release:
+
+```sh
+make dist
+bash -s -- --from dist/sashimi-*.tar.gz < install.sh
+```
+
+To include uncommitted changes, archive a tree of the working copy instead:
+
+```sh
+make dist REF=$(GIT_INDEX_FILE=$(mktemp -u) sh -c 'git read-tree HEAD && git add -A && git write-tree')
+```
+
+`make install DESTDIR=/tmp/root PREFIX=/usr` shows what a package would
+contain.
 
 ## Linting
 
@@ -53,7 +83,13 @@ shellcheck *.sh tools/*.sh
 - **lint:** ruff, ESLint and shellcheck;
 - **unit:** the Python tests on Python 3.11 to 3.14;
 - **integration:** an Arch Linux container with sushi and f3d from the
-  official repositories, running `install.sh` and the whole suite under Xvfb.
+  official repositories, running `install.sh` and the whole suite under Xvfb,
+  then the release-tarball install (as `curl | bash` does), `make install`,
+  and both uninstalls.
+
+`.github/workflows/release.yml` runs on `v*` tags: it runs CI, checks the
+tag against `VERSION` and `CHANGELOG.md`, and publishes the GitHub release
+with the tarball, its checksum, and the changelog entries as notes.
 
 `.github/workflows/docs.yml` builds this site with MkDocs and publishes it to
 GitHub Pages on every push to `main` that changes the docs.
@@ -103,9 +139,26 @@ The hero image, `preview-stl.png`, is a real screenshot of GNOME Files.
 
 ## Releases
 
-1. Update `CHANGELOG.md`: move the *Unreleased* entries under the new version.
-2. Commit, then tag: `git tag -s vX.Y.Z -m "sashimi X.Y.Z"`.
-3. Push the tag and create a GitHub release from it, with the changelog
-   entries as notes.
+1. Write the new version in `VERSION`, and in `CHANGELOG.md` move the
+   *Unreleased* entries under it.
+2. Commit, then tag and push: `git tag -s vX.Y.Z -m "sashimi X.Y.Z"` and
+   `git push origin vX.Y.Z`. The release workflow publishes the release. The
+   one-line installer picks it up at once, since it installs the latest
+   release.
+3. Update the AUR package, from a clone of
+   `ssh://aur@aur.archlinux.org/sashimi.git` with the files of
+   `packaging/arch/` copied in:
 
-Versions follow [Semantic Versioning](https://semver.org/).
+   ```sh
+   sed -i 's/^pkgver=.*/pkgver=X.Y.Z/; s/^pkgrel=.*/pkgrel=1/' PKGBUILD
+   updpkgsums                          # fills sha256sums from the release
+   makepkg -f && namcap PKGBUILD *.pkg.tar.zst
+   makepkg --printsrcinfo > .SRCINFO
+   git commit -am "Update to X.Y.Z" && git push
+   ```
+
+   Commit the updated `PKGBUILD` to this repository too.
+
+Versions are numbered 0.0.x for now: each release just bumps the last
+number, and none promises compatibility with the previous one. Note any
+breaking change in the changelog entry.
