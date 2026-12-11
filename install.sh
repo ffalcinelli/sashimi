@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Install the f3d previewer plugin for GNOME Files (sushi) and, unless
-# --no-thumbnails is given, the service that keeps f3d thumbnails in the
-# GNOME accent color.
+# Install sashimi, the 3D model previewer for GNOME Files (a sushi plugin),
+# and, unless --no-thumbnails is given, the service that keeps f3d
+# thumbnails in the GNOME accent color.
 #
 # Files are symlinked from this checkout, so keep it where it is
 # (or re-run this script after moving it).
@@ -35,23 +35,28 @@ if command -v gresource >/dev/null; then
     [ "$found" = 1 ] || warn "this sushi does not seem to have the plugin API (sushi >= 51 needed)"
 fi
 
+python3 -c 'import f3d' 2>/dev/null || LD_PRELOAD="$(ldconfig -p | awk '/libjemalloc.so/{print $NF; exit}')" python3 -c 'import f3d' 2>/dev/null \
+    || warn "f3d Python bindings not found: previews will be still images, not interactive"
+
 mkdir -p "$PLUGINS"
-ln -sfn "$SRC/src/f3d-preview.js" "$PLUGINS/f3d-preview.js"
-echo "plugin   -> $PLUGINS/f3d-preview.js"
+chmod +x "$SRC/src/sashimi/render.py"
+ln -sfn "$SRC/src/sashimi.js" "$PLUGINS/sashimi.js"
+ln -sfn "$SRC/src/sashimi" "$PLUGINS/sashimi"
+echo "plugin   -> $PLUGINS/sashimi.js"
 
 if [ "$with_thumbnails" = 1 ]; then
     mkdir -p "$BIN" "$UNITS"
-    chmod +x "$SRC/src/f3d-accent-sync.py"
-    ln -sfn "$SRC/src/f3d-accent-sync.py" "$BIN/f3d-accent-sync"
-    install -m 644 "$SRC/data/f3d-accent-sync.service" "$UNITS/f3d-accent-sync.service"
-    "$BIN/f3d-accent-sync"
+    chmod +x "$SRC/src/sashimi-accent-sync.py"
+    ln -sfn "$SRC/src/sashimi-accent-sync.py" "$BIN/sashimi-accent-sync"
+    install -m 644 "$SRC/data/sashimi-accent-sync.service" "$UNITS/sashimi-accent-sync.service"
+    "$BIN/sashimi-accent-sync"
     systemctl --user daemon-reload
-    systemctl --user enable f3d-accent-sync.service
-    systemctl --user restart f3d-accent-sync.service
-    echo "service  -> f3d-accent-sync.service (enabled)"
+    systemctl --user enable sashimi-accent-sync.service
+    systemctl --user restart sashimi-accent-sync.service
+    echo "service  -> sashimi-accent-sync.service (enabled)"
 fi
 
 # sushi stays resident after the first preview; restart it to load the plugin.
-pkill -f org.gnome.NautilusPreviewer || true
+pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer' || true
 
 echo "Done. Select a 3D model in Files and press Space."

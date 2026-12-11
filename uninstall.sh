@@ -8,20 +8,20 @@ CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 BIN="$HOME/.local/bin"
 UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 
-if [ -e "$UNITS/f3d-accent-sync.service" ]; then
-    systemctl --user disable --now f3d-accent-sync.service || true
-    rm -f "$UNITS/f3d-accent-sync.service"
+if [ -e "$UNITS/sashimi-accent-sync.service" ]; then
+    systemctl --user disable --now sashimi-accent-sync.service || true
+    rm -f "$UNITS/sashimi-accent-sync.service"
     systemctl --user daemon-reload
 fi
 
-if [ -x "$BIN/f3d-accent-sync" ]; then
-    "$BIN/f3d-accent-sync" --remove || true
+if [ -x "$BIN/sashimi-accent-sync" ]; then
+    "$BIN/sashimi-accent-sync" --remove || true
 fi
-rm -f "$BIN/f3d-accent-sync"
+rm -f "$BIN/sashimi-accent-sync"
 
-rm -f "$DATA_HOME/sushi/plugins-1/f3d-preview.js"
-rm -rf "$CACHE_HOME/sushi-f3d"
+rm -f "$DATA_HOME/sushi/plugins-1/sashimi.js" "$DATA_HOME/sushi/plugins-1/sashimi"
+rm -rf "$CACHE_HOME/sashimi"
 
-pkill -f org.gnome.NautilusPreviewer || true
+pkill -f 'gjs -m .*org[.]gnome[.]NautilusPreviewer' || true
 
 echo "Uninstalled."

@@ -9,18 +9,19 @@ manager regenerates them. Missing user thumbnailers are created from the
 system ones (installed by f3d) and marked as managed; existing user
 thumbnailers are kept and only their color is changed.
 
-Usage: f3d-accent-sync           sync once
-       f3d-accent-sync --watch   sync now, then on every accent change
-       f3d-accent-sync --remove  delete managed thumbnailers, purge thumbnails
+Usage: sashimi-accent-sync           sync once
+       sashimi-accent-sync --watch   sync now, then on every accent change
+       sashimi-accent-sync --remove  delete managed thumbnailers, purge thumbnails
 """
 
 import os
 import re
 import subprocess
 import sys
+import time
 import zlib
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 
 ACCENTS = {
     "blue": "#3584e4",
@@ -44,7 +45,7 @@ DATA_DIRS = [Path(d) for d in (os.environ.get("XDG_DATA_DIRS")
 THUMBNAILERS = DATA_HOME / "thumbnailers"
 THUMB_CACHE = CACHE_HOME / "thumbnails"
 GLOB = "f3d-plugin-*.thumbnailer"
-MARKER = ("# Managed by nautilus-3d-preview (f3d-accent-sync). "
+MARKER = ("# Managed by sashimi (sashimi-accent-sync). "
           "Delete this file to restore the system thumbnailer.\n")
 COLOR_RE = re.compile(r"--color=#[0-9a-fA-F]{6}")
 SCHEMA, KEY = "org.gnome.desktop.interface", "accent-color"
@@ -77,9 +78,15 @@ def remove_managed():
 
 
 def with_color(text, color):
+    """Set --color, and force material coloring: f3d's STEP/IGES thumbnail
+    config otherwise paints models with the colors stored in the file."""
     if COLOR_RE.search(text):
-        return COLOR_RE.sub(f"--color={color}", text)
-    return re.sub(r"^(Exec=f3d )", rf"\1--color={color} ", text, flags=re.M)
+        text = COLOR_RE.sub(f"--color={color}", text)
+    else:
+        text = re.sub(r"^(Exec=f3d )", rf"\1--color={color} ", text, flags=re.M)
+    if "--coloring-mode=" not in text:
+        text = re.sub(r"(--color=#[0-9a-fA-F]{6})", r"\1 --coloring-mode=material", text)
+    return text
 
 
 def system_thumbnailers():
@@ -150,13 +157,47 @@ def thumb_uri(png):
 
 
 def purge_model_thumbnails():
-    removed = 0
+    removed, files = 0, set()
     for png in THUMB_CACHE.glob("**/*.png"):
         uri = thumb_uri(png)
         if uri and unquote(uri).lower().endswith(MODEL_EXTS):
             png.unlink(missing_ok=True)
             removed += 1
+            parsed = urlparse(uri)
+            if parsed.scheme == "file":
+                files.add(unquote(parsed.path))
+    poke(files)
     return removed
+
+
+def poke(paths, settle=3.0):
+    """Make a running file manager re-thumbnail these files.
+
+    Files ignores attribute changes that leave the modification time as it
+    was, so each file's mtime is moved forward by one second, which makes it
+    drop its cached thumbnail. After `settle` seconds the original mtime is
+    restored, unless something else modified the file in the meantime. The
+    restore makes Files refresh once more, against the real timestamp.
+    """
+    bumped = []
+    for path in paths:
+        try:
+            st = os.stat(path)
+            new = st.st_mtime_ns + 1_000_000_000
+            os.utime(path, ns=(st.st_atime_ns, new))
+            bumped.append((path, st.st_mtime_ns, new, st.st_size))
+        except OSError:
+            pass
+    if not bumped:
+        return
+    time.sleep(settle)
+    for path, original, new, size in bumped:
+        try:
+            st = os.stat(path)
+            if st.st_mtime_ns == new and st.st_size == size:
+                os.utime(path, ns=(st.st_atime_ns, original))
+        except OSError:
+            pass
 
 
 def sync():
