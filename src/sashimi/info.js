@@ -57,12 +57,12 @@ export class InfoCard extends Gtk.ScrolledWindow {
             hscrollbar_policy: Gtk.PolicyType.NEVER,
             propagate_natural_height: true,
             propagate_natural_width: true,
-            max_content_height: 640,
-            hexpand: false,
+            max_content_height: 520,
+            halign: Gtk.Align.END,
             valign: Gtk.Align.START,
             margin_top: 12,
             margin_end: 12,
-            margin_bottom: 64,  // clear of sushi's bottom toolbar
+            margin_bottom: 72,
             visible: false,
             css_classes: ['osd', 'sashimi-card'],
         });
