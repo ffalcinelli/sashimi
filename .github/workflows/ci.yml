@@ -17,11 +17,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
       - name: ruff
         run: uvx ruff check --output-format=github .
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -39,8 +39,8 @@ jobs:
       matrix:
         python: ["3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Unit tests (f3d tests are skipped here)
@@ -55,7 +55,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed \
             git python f3d sushi gjs libadwaita mesa xorg-server-xvfb ttf-dejavu
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Versions
         run: |
           pacman -Q sushi f3d gjs libadwaita mesa
