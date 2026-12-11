@@ -1,0 +1,12 @@
+[Unit]
+Description=Sync f3d thumbnail color with the GNOME accent color
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/f3d-accent-sync --watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
