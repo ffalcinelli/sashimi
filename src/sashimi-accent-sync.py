@@ -34,8 +34,11 @@ ACCENTS = {
     "purple": "#9141ac",
     "slate": "#6f8396",
 }
+# Same as FORMATS in sashimi/render.py
 MODEL_EXTS = (".stl", ".step", ".stp", ".3mf", ".obj", ".ply",
-              ".igs", ".iges", ".glb", ".gltf")
+              ".igs", ".iges", ".glb", ".gltf", ".off",
+              ".brep", ".xbf", ".fcstd", ".3ds", ".fbx", ".dae", ".drc",
+              ".wrl", ".vrml", ".usd", ".usda", ".usdc", ".usdz")
 
 HOME = Path.home()
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")

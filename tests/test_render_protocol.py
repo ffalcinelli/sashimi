@@ -6,11 +6,44 @@ and an OpenGL context (EGL, or GLX under Xvfb); skipped otherwise."""
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from _util import RENDER_PY, SAMPLES, f3d_available
 
 HAVE_F3D = f3d_available()
+
+# One tetrahedron, 20 × 30 × 40, in each text format.
+POINTS = [(0, 0, 0), (20, 0, 0), (0, 30, 0), (0, 0, 40)]
+FACES = [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)]
+
+
+def join(rows, sep=" ", end="\n"):
+    return end.join(sep.join(str(x) for x in row) for row in rows)
+
+
+TETRAHEDRA = {
+    "t.off": f"OFF\n4 4 0\n{join(POINTS)}\n{join((3, *f) for f in FACES)}\n",
+    "t.wrl": "#VRML V2.0 utf8\nShape { geometry IndexedFaceSet { coord Coordinate { point ["
+             + join(POINTS, end=", ") + "] } coordIndex [" + join((*f, -1) for f in FACES) + "] } }\n",
+    "t.usda": '#usda 1.0\n(\n    defaultPrim = "T"\n)\ndef Mesh "T"\n{\n'
+              f"    point3f[] points = [{', '.join(str(p) for p in POINTS)}]\n"
+              "    int[] faceVertexCounts = [3, 3, 3, 3]\n"
+              f"    int[] faceVertexIndices = [{', '.join(str(i) for f in FACES for i in f)}]\n}}\n",
+    "t.dae": '<?xml version="1.0" encoding="utf-8"?>\n'
+             '<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">'
+             "<asset><up_axis>Y_UP</up_axis></asset>"
+             '<library_geometries><geometry id="g"><mesh><source id="p">'
+             f'<float_array id="a" count="12">{join(POINTS, end=" ")}</float_array>'
+             '<technique_common><accessor source="#a" count="4" stride="3"><param name="X" type="float"/>'
+             '<param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>'
+             '<vertices id="v"><input semantic="POSITION" source="#p"/></vertices>'
+             '<triangles count="4"><input semantic="VERTEX" source="#v" offset="0"/>'
+             f'<p>{join(FACES, end=" ")}</p></triangles></mesh></geometry></library_geometries>'
+             '<library_visual_scenes><visual_scene id="s"><node id="n"><instance_geometry url="#g"/></node>'
+             '</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#s"/></scene></COLLADA>',
+}
 
 
 @unittest.skipUnless(HAVE_F3D, "f3d Python bindings not available")
@@ -43,7 +76,8 @@ class Protocol(unittest.TestCase):
         return msg
 
     def open(self, name, w=320, h=240, color="#3584e4"):
-        self.send(cmd="open", path=str(SAMPLES / name), color=color, width=w, height=h)
+        path = SAMPLES / name  # or `name` itself if it's absolute
+        self.send(cmd="open", path=str(path), color=color, width=w, height=h)
         info = self.reply()
         self.assertEqual(info.get("type"), "info", info)
         return info
@@ -105,6 +139,18 @@ class Protocol(unittest.TestCase):
         self.assertAlmostEqual(dims[0], 60.0, delta=0.5)
         self.assertAlmostEqual(dims[2], 45.0, delta=0.5)
         self.mean_rgb(self.frame())
+
+    def test_text_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in TETRAHEDRA.items():
+                with self.subTest(name):
+                    path = Path(tmp) / name
+                    path.write_text(text)
+                    info = self.open(path)
+                    self.assertEqual(dict(info["sections"][0]["rows"])["Triangles"], "4")
+                    for got, want in zip(sorted(info["dimensions"]), (20, 30, 40), strict=True):
+                        self.assertAlmostEqual(got, want, delta=0.1)
+                    self.mean_rgb(self.frame())
 
     def test_errors_and_eof(self):
         self.send(cmd="bogus")

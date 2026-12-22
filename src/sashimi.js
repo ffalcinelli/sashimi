@@ -38,6 +38,19 @@ export const contentTypes = F3D ? [
     'model/gltf-binary',
     'model/gltf+json',
     'application/vnd.ply',
+    'application/vnd.off',
+    'application/vnd.brep',
+    'application/vnd.xbf',
+    'application/x-extension-fcstd',
+    'application/vnd.3ds',
+    'application/vnd.fbx',
+    'application/vnd.dae',
+    'application/vnd.drc',
+    'model/vrml',
+    'application/vnd.usd',
+    'application/vnd.usdc',
+    'model/vnd.usda',
+    'model/vnd.usdz+zip',
 ] : [];
 
 const KEY_ORBIT_DEG = 10;

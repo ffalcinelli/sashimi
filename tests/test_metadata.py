@@ -9,7 +9,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from _util import RENDER_PY, SAMPLES, load
+from _util import RENDER_PY, SAMPLES, SYNC_PY, load
 
 render = load("render", RENDER_PY)
 
@@ -43,6 +43,12 @@ class Formatting(unittest.TestCase):
         self.assertEqual(render.fmt_size(465684), "465.7 kB")
         self.assertEqual(render.fmt_duration(9420), "2 h 37 min")
         self.assertEqual(render.fmt_duration(600), "10 min")
+
+    def test_dimensions_precision_and_unit(self):
+        render.DECIMAL, render.THOUSANDS = ".", ","
+        self.assertEqual(render.fmt_dimensions([89.28, 93.86, 120], "mm (assumed)"), "89.3 × 93.9 × 120 mm")
+        self.assertEqual(render.fmt_dimensions([0.1092, 0.26, 0.1], "m"), "0.109 × 0.26 × 0.1 m")
+        self.assertEqual(render.fmt_dimensions([1, 2, 30], ""), "1 × 2 × 30")
 
     def test_clean_text_strips_double_escaped_html(self):
         self.assertEqual(render.clean_text("&amp;lt;p&amp;gt;Hello&amp;lt;br&amp;gt;world&amp;lt;/p&amp;gt;"),
@@ -192,6 +198,21 @@ class Gltf(unittest.TestCase):
             m = render.parse_metadata(glb)
             self.assertEqual(m.format, "glTF binary (GLB)")
             self.assertEqual(rows(m, "file")["Generator"], "Blender 4.2")
+
+
+class Formats(unittest.TestCase):
+    def test_thumbnail_service_knows_the_same_formats(self):
+        sync = load("sashimi_accent_sync", SYNC_PY)
+        self.assertEqual(sorted(sync.MODEL_EXTS), sorted(render.FORMATS))
+
+    def test_names_and_units(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, fmt, unit in (("a.FCStd", "FreeCAD", "mm"), ("a.usda", "USD (text)", ""),
+                                    ("a.OFF", "OFF", "mm (assumed)"), ("a.weird", "WEIRD", "")):
+                path = Path(tmp) / name
+                path.write_text("x")
+                m = render.parse_metadata(path)
+                self.assertEqual((rows(m, "file")["Format"], m.unit), (fmt, unit))
 
 
 class InfoReply(unittest.TestCase):

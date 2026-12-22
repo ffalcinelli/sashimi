@@ -13,12 +13,15 @@ entries before updating.
   <kbd>-</kbd> zoom, <kbd>0</kbd> resets the view, <kbd>I</kbd> shows or
   hides the details.
 - Screen readers get the file name and dimensions of the previewed model.
+- Previews for OFF, BREP, XBF, FreeCAD, 3DS, FBX, COLLADA, Draco, VRML and
+  USD files, with thumbnails in the accent color.
 
 ### Changed
 
 - Dragging stays smooth in large previews: frames get smaller while you move
   if the full size is too slow. The final frame is as sharp as before.
 - Large 3MF files open faster and use much less memory.
+- Dimensions of models smaller than 10 units have three decimals.
 
 ### Fixed
 
@@ -26,6 +29,9 @@ entries before updating.
   or falls back to a still image.
 - Files without a local path fail with a clear message.
 - The installer no longer warns at random that sushi lacks the plugin API.
+- glTF dimensions are shown in meters, not millimeters, and OBJ and PLY units
+  are marked as assumed.
+- No nonsense dimensions for empty scenes.
 
 ## [0.0.1] - 2026-12-11
 
