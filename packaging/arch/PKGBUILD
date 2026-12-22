@@ -6,7 +6,7 @@
 # docs/development.md ("Releases") for how to update and publish it.
 
 pkgname=sashimi
-pkgver=0.0.1
+pkgver=0.0.2
 pkgrel=1
 pkgdesc='Interactive 3D model previews (STL, STEP, 3MF) for GNOME Files, rendered with f3d'
 arch=(any)
@@ -16,7 +16,7 @@ depends=(sushi f3d python)
 makedepends=(make)
 install=sashimi.install
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')  # set by `updpkgsums` when the release exists
+sha256sums=('34154c9202ccdfe6beab2e77169947d2d5b921b00e2f720f02ab1a1ab96acdf0')
 
 check() {
   cd "$pkgname-$pkgver"
