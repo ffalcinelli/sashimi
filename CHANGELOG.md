@@ -7,6 +7,8 @@ entries before updating.
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-22
+
 ### Added
 
 - Keyboard control: <kbd>Shift</kbd>+arrows rotate, <kbd>+</kbd> and
@@ -61,5 +63,6 @@ First public release.
   checksum.
 - Tests, CI and documentation site.
 
-[Unreleased]: https://github.com/ffalcinelli/sashimi/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/ffalcinelli/sashimi/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/ffalcinelli/sashimi/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/ffalcinelli/sashimi/releases/tag/v0.0.1
