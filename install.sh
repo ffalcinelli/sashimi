@@ -124,7 +124,7 @@ check_dependencies() {
     if command -v gresource >/dev/null; then
         local found=0 res
         for res in /usr/share/sushi/*.src.gresource /usr/local/share/sushi/*.src.gresource; do
-            [ -e "$res" ] && gresource list "$res" | grep -q plugin-api-1.js && found=1
+            [ -e "$res" ] && grep -q plugin-api-1.js < <(gresource list "$res") && found=1
         done
         [ "$found" = 1 ] || warn "this sushi does not seem to have the plugin API (sushi >= 51 needed)"
     fi

@@ -14,6 +14,7 @@
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
@@ -59,6 +60,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
     #session = null;
     #view = null;
     #picture = null;
+    #restarted = false;     // the helper died once and was replaced
 
     constructor(file, fileInfo, constructProperties = {}) {
         super(constructProperties);
@@ -83,6 +85,10 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
     }
 
     async #start() {
+        if (this.#file.get_path() === null) {
+            throw ioError('3D models can only be previewed from a local or mounted folder',
+                Gio.IOErrorEnum.NOT_SUPPORTED);
+        }
         if (GLib.getenv('SASHIMI_DISABLE_INTERACTIVE') === null) {
             try {
                 await this.#startInteractive();
@@ -120,9 +126,35 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
             ];
             view.start(size);
         });
+        view.connect('render-failed', () => this.#recover().catch(e => this.#fail(e)));
         this.#overlay.set_child(view);
         this.#toolbar.setInteractive(true);
         this.markReady();
+    }
+
+    /** The helper died during the preview: replace it once, then give up on it. */
+    async #recover() {
+        if (this.#session?.alive || this.cancellable.is_cancelled())
+            return;
+        this.#session?.close();
+        if (!this.#restarted) {
+            this.#restarted = true;
+            warn('the render helper died, starting it again');
+            try {
+                const session = new Session();
+                this.#session = session;
+                const size = this.#view.renderSize();
+                await session.open(this.#file.get_path(), accentHex(), ...size);
+                this.#view.setSession(session, size);
+                return;
+            } catch (e) {
+                if (isCancelled(e) || this.cancellable.is_cancelled())
+                    throw e;
+                warn(`could not restart the render helper: ${e.message}`);
+            }
+        }
+        this.#closeSession();
+        await this.#startStatic();
     }
 
     async #startStatic() {

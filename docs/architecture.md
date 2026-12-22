@@ -65,7 +65,7 @@ outlives the preview.
 | Command | Reply |
 | --- | --- |
 | `{"cmd": "open", "path": P, "color": "#rrggbb", "width": W, "height": H}` | `{"type": "info", "dimensions": [x, y, z], "sections": [...]}` |
-| `{"cmd": "render", "seq": n, "quality": "fast" \| "full"}` | `{"type": "frame", "seq": n, "width": W, "height": H, "stride": S}` + H×S bytes of RGBA, bottom row first |
+| `{"cmd": "render", "seq": n, "quality": "fast" \| "full", "scale": s}` | `{"type": "frame", "seq": n, "width": W, "height": H, "stride": S}` + H×S bytes of RGBA, bottom row first |
 | `{"cmd": "orbit", "azimuth": deg, "elevation": deg}` | none |
 | `{"cmd": "pan", "fx": fraction, "fy": fraction}` | none |
 | `{"cmd": "zoom", "factor": f}` (above 1 moves away) | none |
@@ -73,8 +73,14 @@ outlives the preview.
 | `{"cmd": "color", "color": "#rrggbb"}` | none |
 | `{"cmd": "resize", "width": W, "height": H}` | none |
 
+`scale` (0 to 1, default 1) shrinks that frame only. While you drag, the view
+lowers it until frames come quickly enough, and raises it again when there is
+room. Full-quality frames are always full size.
+
 Any failure replies `{"type": "error", "message": M, "cmd": C}`. A failure to
-`open` ends the session; others are logged and the session continues.
+`open` ends the session; others are logged and the session continues. If the
+helper itself dies during a preview, the plugin starts a new one, once. If
+that one dies too, the still image takes over.
 
 `sections` is a list of `{"title": T, "rows": [[label, value], ...]}`, ready
 to display. Numbers and dates are formatted in the user's locale.
