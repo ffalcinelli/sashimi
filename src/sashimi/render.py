@@ -10,12 +10,15 @@ JSON line, optionally followed by raw bytes (frames). The process exits on
 stdin EOF.
 
   {"cmd": "open", "path": P, "color": "#rrggbb", "width": W, "height": H}
-      -> {"type": "info", "dimensions": [x, y, z] | null, "sections": [...]}
+      -> {"type": "info", "dimensions": [x, y, z] | null, "colors": bool,
+          "sections": [...]}   (colors: whether the "original" mode is of use)
   {"cmd": "orbit", "azimuth": deg, "elevation": deg}
   {"cmd": "pan", "fx": fraction_of_width, "fy": fraction_of_height}
   {"cmd": "zoom", "factor": f}           (> 1 moves away)
   {"cmd": "reset"}
   {"cmd": "color", "color": "#rrggbb"}
+  {"cmd": "coloring", "mode": "accent" | "original"}
+      the color above, or the colors stored in the file
   {"cmd": "resize", "width": W, "height": H}
   {"cmd": "render", "seq": n, "quality": "fast" | "full", "scale": s}
       scale (0 to 1, default 1) shrinks this frame only
@@ -61,36 +64,39 @@ class Format(NamedTuple):
     name: str
     z_up: bool  # as in f3d's thumbnail config; otherwise Y is up
     unit: str   # "" when the format doesn't say and there is no convention
+    # How f3d shows the colors stored in the file: "direct" coloring, or
+    # "reload" the scene without our color. "" if the format has none.
+    colors: str = ""
 
 
 ASSUMED_MM = "mm (assumed)"
 
 FORMATS = {
     ".stl": Format("STL", True, ASSUMED_MM),
-    ".3mf": Format("3MF", True, "mm"),
+    ".3mf": Format("3MF", True, "mm", "reload"),
     ".off": Format("OFF", True, ASSUMED_MM),
-    ".obj": Format("Wavefront OBJ", False, ASSUMED_MM),
-    ".ply": Format("PLY", False, ASSUMED_MM),
+    ".obj": Format("Wavefront OBJ", False, ASSUMED_MM, "reload"),
+    ".ply": Format("PLY", False, ASSUMED_MM, "direct"),
     # f3d converts STEP and IGES to mm; the others are in mm by definition
-    ".step": Format("STEP", True, "mm"),
-    ".stp": Format("STEP", True, "mm"),
-    ".iges": Format("IGES", True, "mm"),
-    ".igs": Format("IGES", True, "mm"),
-    ".fcstd": Format("FreeCAD", True, "mm"),
-    ".xbf": Format("Open CASCADE XBF", True, "mm"),
+    ".step": Format("STEP", True, "mm", "direct"),
+    ".stp": Format("STEP", True, "mm", "direct"),
+    ".iges": Format("IGES", True, "mm", "direct"),
+    ".igs": Format("IGES", True, "mm", "direct"),
+    ".fcstd": Format("FreeCAD", True, "mm", "direct"),
+    ".xbf": Format("Open CASCADE XBF", True, "mm", "direct"),
     ".brep": Format("Open CASCADE BREP", True, ASSUMED_MM),
-    ".gltf": Format("glTF", False, "m"),
-    ".glb": Format("glTF binary (GLB)", False, "m"),
+    ".gltf": Format("glTF", False, "m", "reload"),
+    ".glb": Format("glTF binary (GLB)", False, "m", "reload"),
     ".drc": Format("Draco", False, ""),
-    ".3ds": Format("3D Studio", True, ""),
-    ".fbx": Format("FBX", False, ""),
-    ".dae": Format("COLLADA", False, ""),
-    ".wrl": Format("VRML", False, ""),
-    ".vrml": Format("VRML", False, ""),
-    ".usd": Format("USD", False, ""),
-    ".usda": Format("USD (text)", False, ""),
-    ".usdc": Format("USD (binary)", False, ""),
-    ".usdz": Format("USD (zipped)", False, ""),
+    ".3ds": Format("3D Studio", True, "", "reload"),
+    ".fbx": Format("FBX", False, "", "reload"),
+    ".dae": Format("COLLADA", False, "", "reload"),
+    ".wrl": Format("VRML", False, "", "reload"),
+    ".vrml": Format("VRML", False, "", "reload"),
+    ".usd": Format("USD", False, "", "reload"),
+    ".usda": Format("USD (text)", False, "", "reload"),
+    ".usdc": Format("USD (binary)", False, "", "reload"),
+    ".usdz": Format("USD (zipped)", False, "", "reload"),
 }
 
 
@@ -146,6 +152,7 @@ class Meta:
     def __init__(self, fmt=Format("", False, "mm")):  # noqa: B008 (immutable)
         self.format = fmt.name
         self.unit = fmt.unit
+        self.colors = fmt.colors
         self.file = []      # rows: [label, value]
         self.print = []
         self.cad = []
@@ -338,7 +345,14 @@ def meta_obj(path, m):
                 break
 
 
-PARSERS = {".stl": meta_stl, ".3mf": meta_3mf, ".step": meta_step,
+def meta_ply(path, m):
+    with path.open("rb") as f:
+        header = f.read(65536).partition(b"end_header")[0]
+    if not re.search(rb"^property\s+\w+\s+(diffuse_)?red\s*$", header, re.M):
+        m.colors = ""  # f3d would paint the normals instead
+
+
+PARSERS = {".stl": meta_stl, ".ply": meta_ply, ".3mf": meta_3mf, ".step": meta_step,
            ".stp": meta_step, ".gltf": meta_gltf, ".glb": meta_gltf,
            ".obj": meta_obj}
 
@@ -366,7 +380,7 @@ def info_reply(m, model_rows=(), dimensions=None):
     if m.cad:
         sections.append({"title": "CAD", "rows": m.cad})
     return {"type": "info", "dimensions": dimensions, "unit": m.unit,
-            "sections": [s for s in sections if s["rows"]]}
+            "colors": bool(m.colors), "sections": [s for s in sections if s["rows"]]}
 
 
 # --------------------------------------------------------------------------
@@ -433,6 +447,10 @@ class Renderer:
         })
         self.up = [0, 0, 1]
         self.home = None
+        self.path = None
+        self.color = None       # the accent color
+        self.colors = ""        # Format.colors of the open file
+        self.original = False   # showing the file's own colors
 
     def open(self, path, color, width, height):
         m = parse_metadata(path)
@@ -440,6 +458,8 @@ class Renderer:
         self.up = [0.0, 0.0, 1.0] if z_up else [0.0, 1.0, 0.0]
         direction = [-1.0, 1.0, -0.5] if z_up else [-1.0, -0.5, -1.0]
         self.opts["scene.up_direction"] = "+Z" if z_up else "+Y"
+        self.path, self.colors, self.original = path, m.colors, False
+        self.opts["model.coloring"] = "material"
         self.set_color(color)
         self.resize(width, height)
         self.engine.scene.clear()
@@ -498,7 +518,30 @@ class Renderer:
         return dims if min(dims) >= 0 else None  # VTK's empty bounds are inverted
 
     def set_color(self, color):
-        self.opts["model.color.rgb"] = hex_rgb(color)
+        self.color = color
+        if not self.original:
+            self.opts["model.color.rgb"] = hex_rgb(color)
+
+    def set_coloring(self, mode):
+        original = mode == "original" and self.colors != ""
+        if original == self.original:
+            return
+        self.original = original
+        if self.colors == "direct":
+            self.opts["model.coloring"] = "direct" if original else "material"
+        elif original:
+            # f3d overwrites the materials when a color is set, and restores
+            # them only by loading the file again.
+            self.opts.remove_value("model.color.rgb")
+            self.reload()
+        self.set_color(self.color)
+
+    def reload(self):
+        cam = self.engine.window.camera
+        view = *(list(v) for v in (cam.position, cam.focal_point, cam.view_up)), cam.view_angle
+        self.engine.scene.clear()
+        self.engine.scene.add(self.path)
+        cam.position, cam.focal_point, cam.view_up, cam.view_angle = view
 
     def resize(self, width, height):
         self.size = (max(16, int(width)), max(16, int(height)))
@@ -605,6 +648,8 @@ def serve():
                 renderer.reset()
             elif name == "color":
                 renderer.set_color(cmd["color"])
+            elif name == "coloring":
+                renderer.set_coloring(cmd["mode"])
             elif name == "resize":
                 renderer.resize(cmd["width"], cmd["height"])
             else:

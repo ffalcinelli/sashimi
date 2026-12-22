@@ -102,13 +102,13 @@ export class InfoCard extends Gtk.ScrolledWindow {
     }
 }
 
-/** OSD pill: reset view · dimensions · info toggle · open in f3d. */
+/** OSD pill: reset view · dimensions · colors toggle · info toggle · open in f3d. */
 export class Toolbar extends Gtk.Box {
     static {
         GObject.registerClass(this);
     }
 
-    constructor({onReset, onToggleInfo, onOpen}) {
+    constructor({onReset, onToggleColors, onToggleInfo, onOpen}) {
         super({
             halign: Gtk.Align.CENTER,
             valign: Gtk.Align.END,
@@ -128,6 +128,12 @@ export class Toolbar extends Gtk.Box {
         });
         this.append(this._dims);
 
+        this._hasColors = false;
+        this._colors = osdButton('preferences-color-symbolic', 'Original colors', Gtk.ToggleButton);
+        this._colors.connect('toggled', b => onToggleColors(b.get_active()));
+        this._colors.set_visible(false);
+        this.append(this._colors);
+
         this._info = osdButton('dialog-information-symbolic', 'Show or hide details (I)', Gtk.ToggleButton);
         this._info.set_active(true);  // details are shown by default
         this._info.connect('toggled', b => onToggleInfo(b.get_active()));
@@ -142,10 +148,12 @@ export class Toolbar extends Gtk.Box {
         const dims = info?.sections?.[0]?.rows?.find(([k]) => k === 'Dimensions')?.[1];
         this._dims.set_label(dims ?? '');
         this._dims.set_visible(!!dims);
+        this._hasColors = !!info?.colors;
     }
 
     setInteractive(interactive) {
         this._reset.set_visible(interactive);
+        this._colors.set_visible(interactive && this._hasColors);
     }
 
     get dimensions() {

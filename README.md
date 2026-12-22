@@ -32,7 +32,8 @@ previewer, that renders the model with [f3d](https://f3d.app) instead.
   double-click to reset. Frames come quickly while you move and switch to full
   quality (SSAA, ambient occlusion) as soon as you stop.
 - **Your accent color.** The model follows the GNOME accent color, and an
-  open preview updates when you change it in Settings.
+  open preview updates when you change it in Settings. One click shows the
+  file's original colors instead.
 - **Details at a glance.** Dimensions in the toolbar. A card with triangles,
   vertices, parts, units, file information, slicer settings for 3MF projects
   (printer, nozzle, layer height, filaments, print time) and CAD header data
@@ -90,6 +91,7 @@ for other distributions, packaging and details.
 | Pan | <kbd>Shift</kbd>+drag, or middle/right drag | |
 | Zoom | Scroll, or pinch | <kbd>+</kbd> <kbd>-</kbd> |
 | Reset view | Double-click, or the reset button in the toolbar | <kbd>0</kbd> |
+| Accent or original colors | Color button in the toolbar | |
 | Show or hide details | ⓘ button in the toolbar | <kbd>I</kbd> |
 | Open in the full f3d viewer | Last button in the toolbar | |
 

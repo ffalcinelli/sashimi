@@ -13,6 +13,7 @@ move to the next file.
 | Pan | <kbd>Shift</kbd>+drag, or drag with the middle or right button | |
 | Zoom | Scroll, or pinch on a touchpad or touchscreen | <kbd>+</kbd> and <kbd>-</kbd> |
 | Reset the view | Double-click, or the reset button in the toolbar | <kbd>0</kbd> |
+| Switch between accent and original colors | the color button in the toolbar | |
 | Show or hide the details card | the ⓘ button in the toolbar | <kbd>I</kbd> |
 | Open in the full f3d viewer | the last button in the toolbar | |
 
@@ -86,6 +87,17 @@ system, Description, and the schema in the Format row (AP203, AP214 or AP242).
 
 sashimi uses the accent color you choose in *Settings → Appearance*. An open
 preview re-renders as soon as you change it.
+
+### Original colors
+
+For formats that can store colors, the color button in the toolbar switches
+between the accent color and the colors in the file, for example to tell the
+parts of a STEP assembly apart. Every preview starts with the accent color. A
+file that has no colors of its own turns light gray.
+
+There is no button for STL, OFF, BREP and Draco, for PLY files without colors,
+or on a still image. Textures stay visible in the accent color too, tinted
+by it.
 
 ## Accent-colored thumbnails
 

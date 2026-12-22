@@ -215,6 +215,21 @@ class Formats(unittest.TestCase):
                 self.assertEqual((rows(m, "file")["Format"], m.unit), (fmt, unit))
 
 
+class Colors(unittest.TestCase):
+    def test_ply_needs_a_color_property(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "a.ply"
+            for prop, colors in (("uchar red", True), ("uchar diffuse_red", True), ("float nx", False)):
+                for eol in ("\n", "\r\n"):
+                    path.write_bytes(eol.join(["ply", "format ascii 1.0", "comment red", "element vertex 0",
+                                               f"property {prop}", "end_header", ""]).encode())
+                    self.assertIs(render.info_reply(render.parse_metadata(path))["colors"], colors, prop)
+
+    def test_by_format(self):
+        for name, colors in (("sample-vase.stl", False), ("sample-vase.3mf", True), ("sample-bracket.step", True)):
+            self.assertIs(render.info_reply(render.parse_metadata(SAMPLES / name))["colors"], colors)
+
+
 class InfoReply(unittest.TestCase):
     def test_sections_skip_empty(self):
         m = render.parse_metadata(SAMPLES / "sample-vase.stl")

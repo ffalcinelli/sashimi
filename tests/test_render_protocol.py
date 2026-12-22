@@ -3,7 +3,9 @@
 """End-to-end test of the render.py pipe protocol. Needs the f3d bindings
 and an OpenGL context (EGL, or GLX under Xvfb); skipped otherwise."""
 
+import base64
 import json
+import struct
 import subprocess
 import sys
 import tempfile
@@ -44,6 +46,28 @@ TETRAHEDRA = {
              '<library_visual_scenes><visual_scene id="s"><node id="n"><instance_geometry url="#g"/></node>'
              '</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#s"/></scene></COLLADA>',
 }
+
+
+GREEN_PLY = ("ply\nformat ascii 1.0\nelement vertex 4\n"
+             + "".join(f"property float {c}\n" for c in "xyz")
+             + "".join(f"property uchar {c}\n" for c in ("red", "green", "blue"))
+             + "element face 4\nproperty list uchar int vertex_indices\nend_header\n"
+             + join((*p, 0, 200, 0) for p in POINTS) + "\n" + join((3, *f) for f in FACES) + "\n")
+
+
+def green_gltf():
+    data = struct.pack("<12f", *sum(POINTS, ())) + struct.pack("<12H", *sum(FACES, ()))
+    return json.dumps({
+        "asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+        "materials": [{"pbrMetallicRoughness": {"baseColorFactor": [0, 0.6, 0, 1], "metallicFactor": 0}}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1, "material": 0}]}],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": 4, "type": "VEC3",
+                       "min": [0, 0, 0], "max": [20, 30, 40]},
+                      {"bufferView": 1, "componentType": 5123, "count": 12, "type": "SCALAR"}],
+        "bufferViews": [{"buffer": 0, "byteLength": 48}, {"buffer": 0, "byteOffset": 48, "byteLength": 24}],
+        "buffers": [{"byteLength": len(data), "uri": "data:application/octet-stream;base64,"
+                                                      + base64.b64encode(data).decode()}],
+    }, indent=1)
 
 
 @unittest.skipUnless(HAVE_F3D, "f3d Python bindings not available")
@@ -151,6 +175,47 @@ class Protocol(unittest.TestCase):
                     for got, want in zip(sorted(info["dimensions"]), (20, 30, 40), strict=True):
                         self.assertAlmostEqual(got, want, delta=0.1)
                     self.mean_rgb(self.frame())
+
+    def test_original_colors(self):
+        def outline(f):
+            return [a > 100 for a in f["data"][3::4]]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in (("green.ply", GREEN_PLY), ("green.gltf", green_gltf())):
+                with self.subTest(name):
+                    path = Path(tmp) / name
+                    path.write_text(text)
+                    self.assertTrue(self.open(path, color="#e62d42")["colors"])
+                    self.send(cmd="orbit", azimuth=70, elevation=-20)
+                    self.send(cmd="zoom", factor=1.3)
+                    accent = self.frame()
+                    r, g, b = self.mean_rgb(accent)
+                    self.assertGreater(r, g)
+
+                    self.send(cmd="coloring", mode="original")
+                    self.send(cmd="color", color="#3584e4")  # remembered, not drawn
+                    original = self.frame()
+                    r, g, b = self.mean_rgb(original)
+                    self.assertGreater(g, max(r, b) + 30)
+                    # the camera stayed where it was
+                    moved = sum(a != b for a, b in zip(outline(accent), outline(original), strict=True))
+                    self.assertLess(moved, 0.01 * sum(outline(accent)))
+
+                    self.send(cmd="coloring", mode="accent")
+                    r, g, b = self.mean_rgb(self.frame())
+                    self.assertGreater(b, max(r, g))  # the new accent
+
+    def test_original_colors_step(self):
+        self.assertTrue(self.open("sample-knob.step")["colors"])
+        self.send(cmd="coloring", mode="original")
+        r, g, b = self.mean_rgb(self.frame())
+        self.assertGreater(r, b + 30)  # orange and gray
+
+    def test_no_original_colors(self):
+        self.assertFalse(self.open("sample-vase.stl", color="#e62d42")["colors"])
+        self.send(cmd="coloring", mode="original")
+        r, g, b = self.mean_rgb(self.frame())
+        self.assertGreater(r, max(g, b))  # still the accent
 
     def test_errors_and_eof(self):
         self.send(cmd="bogus")

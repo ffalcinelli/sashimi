@@ -40,6 +40,7 @@ export class ModelView extends Gtk.Widget {
     #failed = false;              // the helper died; waiting for setSession()
     #fastScale = 1;               // size of fast frames, adapted to their speed
     #lastQuality = null;
+    #originalColors = false;
 
     constructor(session) {
         super({hexpand: true, vexpand: true, focusable: false,
@@ -125,6 +126,13 @@ export class ModelView extends Gtk.Widget {
         this.#request('full');
     }
 
+    /** Show the colors stored in the file, or the accent color. */
+    setOriginalColors(original) {
+        this.#originalColors = original;
+        this.#session.send({cmd: 'coloring', mode: original ? 'original' : 'accent'});
+        this.#request('full');
+    }
+
     /** Device-pixel size to render at for the current allocation. */
     renderSize() {
         const scale = this.get_native()?.get_surface()?.get_scale() ?? this.get_scale_factor();
@@ -156,6 +164,8 @@ export class ModelView extends Gtk.Widget {
         this.#size = size;
         this.#busy = false;
         this.#failed = false;
+        if (this.#originalColors)
+            this.setOriginalColors(true);
         this.#request('full');
         this.#syncSize();
     }
