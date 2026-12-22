@@ -116,7 +116,7 @@ export class Toolbar extends Gtk.Box {
             css_classes: ['osd', 'pill-osd'],
         });
 
-        this._reset = osdButton('zoom-fit-best-symbolic', 'Reset view (double-click)');
+        this._reset = osdButton('zoom-fit-best-symbolic', 'Reset view (0 or double-click)');
         this._reset.connect('clicked', onReset);
         this.append(this._reset);
 
@@ -128,7 +128,7 @@ export class Toolbar extends Gtk.Box {
         });
         this.append(this._dims);
 
-        this._info = osdButton('dialog-information-symbolic', 'Show or hide details', Gtk.ToggleButton);
+        this._info = osdButton('dialog-information-symbolic', 'Show or hide details (I)', Gtk.ToggleButton);
         this._info.set_active(true);  // details are shown by default
         this._info.connect('toggled', b => onToggleInfo(b.get_active()));
         this.append(this._info);
@@ -146,6 +146,14 @@ export class Toolbar extends Gtk.Box {
 
     setInteractive(interactive) {
         this._reset.set_visible(interactive);
+    }
+
+    get dimensions() {
+        return this._dims.get_label();
+    }
+
+    toggleInfo() {
+        this._info.set_active(!this._info.get_active());
     }
 
     get infoActive() {

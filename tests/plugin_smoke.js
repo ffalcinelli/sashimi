@@ -169,6 +169,36 @@ const run = async () => {
         check(false, `no local path: ${e.message}`);
     }
 
+    // Keyboard shortcuts.
+    const items = model => Array.from({length: model.get_n_items()}, (_v, i) => model.get_item(i));
+    const shortcuts = renderer => {
+        const controller = items(renderer.observe_controllers())
+            .find(c => c instanceof Gtk.ShortcutController);
+        return Object.fromEntries(items(controller).map(s => [s.trigger.to_string().split('|')[0],
+            () => s.action.activate(Gtk.ShortcutActionFlags.EXCLUSIVE, renderer, null)]));
+    };
+    try {
+        const renderer = await preview('sample-vase.stl');
+        const view = renderer.get_child().get_child();
+        const calls = [];
+        for (const name of ['orbit', 'zoom', 'reset'])
+            view[name] = (...args) => calls.push(`${name} ${args.map(a => a.toFixed(2)).join(' ')}`.trim());
+        const keys = shortcuts(renderer);
+        for (const key of ['<Shift>Left', '<Shift>Right', '<Shift>Up', '<Shift>Down', 'plus', 'minus', '0'])
+            check(keys[key]?.(), `shortcut ${key}`);
+        check(calls.join(', ') === 'orbit 10.00 0.00, orbit -10.00 0.00, orbit 0.00 -10.00, ' +
+            'orbit 0.00 10.00, zoom 0.83, zoom 1.20, reset', `shortcuts: ${calls.join(', ')}`);
+        const card = [...childrenOf(renderer.get_child())].find(c => c._grid);
+        const before = card.visible;
+        keys.i();
+        check(card.visible === !before && renderer.toolbar.infoActive === !before, 'shortcut i: details');
+        check(view.accessible_role === Gtk.AccessibleRole.IMG, 'view: image role');
+        renderer.stop();
+        renderer.cleanup();
+    } catch (e) {
+        check(false, `shortcuts: ${e.message}`);
+    }
+
     // Still-image fallback.
     GLib.setenv('SASHIMI_DISABLE_INTERACTIVE', '1', true);
     try {
@@ -177,6 +207,8 @@ const run = async () => {
         check(child instanceof Gtk.Picture && child.get_paintable() !== null,
             'fallback: still image');
         check(titles(renderer).includes('CAD'), 'fallback: metadata via --info');
+        const keys = shortcuts(renderer);
+        check(!keys['0']() && keys.i(), 'fallback: only the details shortcut works');
     } catch (e) {
         check(false, `fallback: ${e.message}`);
     }

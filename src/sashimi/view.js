@@ -42,7 +42,8 @@ export class ModelView extends Gtk.Widget {
     #lastQuality = null;
 
     constructor(session) {
-        super({hexpand: true, vexpand: true, focusable: false});
+        super({hexpand: true, vexpand: true, focusable: false,
+            accessible_role: Gtk.AccessibleRole.IMG});
         this.set_cursor_from_name('grab');
         this.#session = session;
 
@@ -98,7 +99,12 @@ export class ModelView extends Gtk.Widget {
         this.add_controller(click);
     }
 
-    /** Turn the camera (degrees); used by tools and could back keyboard control. */
+    /** What screen readers say about the picture. */
+    setLabel(label) {
+        this.update_property([Gtk.AccessibleProperty.LABEL], [label]);
+    }
+
+    /** Turn the camera (degrees). */
     orbit(azimuth, elevation = 0) {
         this.#session.send({cmd: 'orbit', azimuth, elevation});
         this.#request('fast');

@@ -7,6 +7,13 @@ entries before updating.
 
 ## [Unreleased]
 
+### Added
+
+- Keyboard control: <kbd>Shift</kbd>+arrows rotate, <kbd>+</kbd> and
+  <kbd>-</kbd> zoom, <kbd>0</kbd> resets the view, <kbd>I</kbd> shows or
+  hides the details.
+- Screen readers get the file name and dimensions of the previewed model.
+
 ### Changed
 
 - Dragging stays smooth in large previews: frames get smaller while you move

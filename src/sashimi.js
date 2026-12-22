@@ -40,6 +40,9 @@ export const contentTypes = F3D ? [
     'application/vnd.ply',
 ] : [];
 
+const KEY_ORBIT_DEG = 10;
+const KEY_ZOOM = 1.2;
+
 const guessScale = () => {
     const monitors = Gdk.Display.get_default()?.get_monitors();
     return monitors?.get_n_items() ? monitors.get_item(0).get_scale?.() ?? 1 : 1;
@@ -80,8 +83,43 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
         Adw.StyleManager.get_default().connect_object('notify::accent-color',
             () => this.#onAccentChanged(), this, GObject.ConnectFlags.DEFAULT);
 
+        this.#addShortcuts();
+
         this.markInitialized();
         this.#start().catch(e => this.#fail(e));
+    }
+
+    /** Keys that sushi doesn't use itself (it has the arrows, f, o, q, Space...). */
+    #addShortcuts() {
+        // Work wherever the focus is, and before the labels in the details
+        // card, which use Shift+Left and Shift+Right to select text.
+        const controller = new Gtk.ShortcutController({
+            scope: Gtk.ShortcutScope.GLOBAL,
+            propagation_phase: Gtk.PropagationPhase.CAPTURE,
+        });
+        const add = (trigger, callback) => controller.add_shortcut(new Gtk.Shortcut({
+            trigger: Gtk.ShortcutTrigger.parse_string(trigger),
+            action: Gtk.CallbackAction.new(callback),
+        }));
+        const addView = (trigger, callback) => add(trigger, () => {
+            if (!this.#view)
+                return false;
+            callback(this.#view);
+            return true;
+        });
+        // Like dragging the model in that direction.
+        addView('<Shift>Left|<Shift>KP_Left', view => view.orbit(KEY_ORBIT_DEG, 0));
+        addView('<Shift>Right|<Shift>KP_Right', view => view.orbit(-KEY_ORBIT_DEG, 0));
+        addView('<Shift>Up|<Shift>KP_Up', view => view.orbit(0, -KEY_ORBIT_DEG));
+        addView('<Shift>Down|<Shift>KP_Down', view => view.orbit(0, KEY_ORBIT_DEG));
+        addView('plus|equal|KP_Add', view => view.zoom(1 / KEY_ZOOM));
+        addView('minus|KP_Subtract', view => view.zoom(KEY_ZOOM));
+        addView('0|KP_0', view => view.reset());
+        add('i', () => {
+            this.#toolbar.toggleInfo();
+            return true;
+        });
+        this.add_controller(controller);
     }
 
     async #start() {
@@ -127,6 +165,8 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
             view.start(size);
         });
         view.connect('render-failed', () => this.#recover().catch(e => this.#fail(e)));
+        view.setLabel([this.#fileInfo.get_display_name(), this.#toolbar.dimensions]
+            .filter(Boolean).join(', '));
         this.#overlay.set_child(view);
         this.#toolbar.setInteractive(true);
         this.markReady();
@@ -169,6 +209,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
         this.#picture = new Gtk.Picture({
             paintable: texture,
             content_fit: Gtk.ContentFit.CONTAIN,
+            alternative_text: this.#fileInfo.get_display_name(),
         });
         this.#overlay.set_child(this.#picture);
         this.#toolbar.setInteractive(false);
