@@ -187,6 +187,23 @@ def write_step(path):
     return True
 
 
+def write_colors_step(path):
+    """A two-part knob: an orange cap on a gray base, colors stored in the file."""
+    try:
+        from build123d import Align, Color, Compound, Cylinder, Pos, export_step, fillet
+    except ImportError:
+        return False
+
+    bottom = (Align.CENTER, Align.CENTER, Align.MIN)
+    base = Cylinder(20, 8, align=bottom)
+    base.label, base.color = "base", Color(0.35, 0.37, 0.4)
+    cap = Cylinder(14, 18, align=bottom)
+    cap = Pos(0, 0, 8) * fillet(cap.edges().group_by()[-1], radius=4)
+    cap.label, cap.color = "cap", Color(1.0, 0.35, 0.0)
+    export_step(Compound(label="knob", children=[base, cap]), str(path))
+    return True
+
+
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "docs" / "samples"
     out.mkdir(parents=True, exist_ok=True)
@@ -194,6 +211,7 @@ def main():
     write_stl(out / "sample-vase.stl", verts, tris)
     write_3mf(out / "sample-vase.3mf", verts, tris)
     write_step(out / "sample-bracket.step")
+    write_colors_step(out / "sample-knob.step")
     print(f"samples written to {out}")
 
 

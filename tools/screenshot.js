@@ -4,7 +4,7 @@
 // Render documentation screenshots of the plugin in a window that mimics
 // sushi's (header bar + floating toolbar), without needing a screen grab.
 //
-//   gjs -m tools/screenshot.js MODEL OUT.png [--light|--dark] [--no-info]
+//   gjs -m tools/screenshot.js MODEL OUT.png [--light|--dark] [--no-info] [--original]
 //                               [--frames N --step DEG]   (writes OUT-00.png…)
 
 import Adw from 'gi://Adw?version=1';
@@ -33,13 +33,14 @@ const option = (name, fallback) => {
 const light = flag('--light');
 flag('--dark');
 const noInfo = flag('--no-info');
+const original = flag('--original');  // the file's own colors
 const frames = Number(option('--frames', 0));
 const step = Number(option('--step', 10));
 const width = Number(option('--width', 960));
 const height = Number(option('--height', 760));
 const [model, out] = args;
 if (!model || !out) {
-    printerr('usage: screenshot.js MODEL OUT.png [--light] [--no-info] [--frames N --step DEG]');
+    printerr('usage: screenshot.js MODEL OUT.png [--light] [--no-info] [--original] [--frames N --step DEG]');
     System.exit(2);
 }
 
@@ -92,6 +93,8 @@ renderer.connect('ready', async () => {
         overlay.add_overlay(toolbar);
         if (noInfo)
             toolbar._info.set_active(false);
+        if (original)
+            toolbar._colors.set_active(true);
         win.present();
         await wait(1500);
         if (frames) {

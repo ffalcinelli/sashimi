@@ -15,6 +15,8 @@ entries before updating.
 - Screen readers get the file name and dimensions of the previewed model.
 - Previews for OFF, BREP, XBF, FreeCAD, 3DS, FBX, COLLADA, Draco, VRML and
   USD files, with thumbnails in the accent color.
+- A toolbar button to show the colors stored in the file instead of the
+  accent color, for formats that have them.
 
 ### Changed
 

@@ -121,6 +121,20 @@ const run = async () => {
                 `${name}: sections ${titles(renderer).join(', ')}`);
             check(renderer.toolbar?._dims?.get_label()?.endsWith('mm'),
                 `${name}: dimensions "${renderer.toolbar?._dims?.get_label()}"`);
+            const button = renderer.toolbar._colors;
+            check(button.visible === !name.endsWith('.stl'),
+                `${name}: colors button ${button.visible ? 'shown' : 'hidden'}`);
+            if (button.visible) {
+                const modes = [];
+                const setOriginalColors = view.setOriginalColors;
+                view.setOriginalColors = original => {
+                    modes.push(original);
+                    setOriginalColors.call(view, original);
+                };
+                button.active = true;
+                button.active = false;
+                check(`${modes}` === 'true,false', `${name}: colors button works`);
+            }
             renderer.stop();
             renderer.cleanup();
         } catch (e) {
@@ -130,12 +144,20 @@ const run = async () => {
 
     // The helper dies: it's replaced once, then the still image takes over.
     try {
-        const renderer = await preview('sample-vase.stl');
+        const renderer = await preview('sample-knob.step');
         win.set_child(renderer);
         await wait(500);
         const overlay = renderer.get_child();
         const view = overlay.get_child();
+        renderer.toolbar._colors.active = true;
+        await wait(300);
         check(killHelpers() === 1, 'recovery: helper killed');
+        const sent = [];
+        const setOriginalColors = view.setOriginalColors;
+        view.setOriginalColors = original => {
+            sent.push(original);
+            setOriginalColors.call(view, original);
+        };
         let frames = 0;
         const queueDraw = view.queue_draw;
         view.queue_draw = () => {
@@ -145,6 +167,7 @@ const run = async () => {
         view.orbit(10);
         check(await until(() => frames > 0) && overlay.get_child() === view,
             'recovery: new helper, new frames');
+        check(`${sent}` === 'true', 'recovery: original colors restored');
         await wait(500);
         check(killHelpers() === 1, 'recovery: second helper killed');
         view.orbit(10);
@@ -207,6 +230,7 @@ const run = async () => {
         check(child instanceof Gtk.Picture && child.get_paintable() !== null,
             'fallback: still image');
         check(titles(renderer).includes('CAD'), 'fallback: metadata via --info');
+        check(!renderer.toolbar._colors.visible, 'fallback: no colors button');
         const keys = shortcuts(renderer);
         check(!keys['0']() && keys.i(), 'fallback: only the details shortcut works');
     } catch (e) {

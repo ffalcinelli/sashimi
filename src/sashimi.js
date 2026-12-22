@@ -89,6 +89,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
         this.#overlay.add_overlay(this.#card);
         this.#toolbar = new Toolbar({
             onReset: () => this.#view?.reset(),
+            onToggleColors: active => this.#view?.setOriginalColors(active),
             onToggleInfo: active => this.#card.set_visible(active),
             onOpen: () => openInF3d(this.#file, this),
         });

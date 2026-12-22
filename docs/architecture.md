@@ -64,13 +64,14 @@ outlives the preview.
 
 | Command | Reply |
 | --- | --- |
-| `{"cmd": "open", "path": P, "color": "#rrggbb", "width": W, "height": H}` | `{"type": "info", "dimensions": [x, y, z], "sections": [...]}` |
+| `{"cmd": "open", "path": P, "color": "#rrggbb", "width": W, "height": H}` | `{"type": "info", "dimensions": [x, y, z], "colors": bool, "sections": [...]}` |
 | `{"cmd": "render", "seq": n, "quality": "fast" \| "full", "scale": s}` | `{"type": "frame", "seq": n, "width": W, "height": H, "stride": S}` + H×S bytes of RGBA, bottom row first |
 | `{"cmd": "orbit", "azimuth": deg, "elevation": deg}` | none |
 | `{"cmd": "pan", "fx": fraction, "fy": fraction}` | none |
 | `{"cmd": "zoom", "factor": f}` (above 1 moves away) | none |
 | `{"cmd": "reset"}` | none |
 | `{"cmd": "color", "color": "#rrggbb"}` | none |
+| `{"cmd": "coloring", "mode": "accent" \| "original"}` | none |
 | `{"cmd": "resize", "width": W, "height": H}` | none |
 
 `scale` (0 to 1, default 1) shrinks that frame only. While you drag, the view
@@ -89,6 +90,16 @@ Two more modes help outside a preview:
 
 - `render.py --info PATH` prints the metadata as JSON, without f3d.
 - `render.py --check` exits successfully if the f3d bindings load.
+
+### Original colors
+
+How f3d shows the colors stored in a file depends on the format, so the format
+table in `render.py` says which way to use. For CAD formats and PLY, *direct*
+coloring switches at once. For formats with materials, setting a color
+overwrites them, and only loading the file again without one brings them back;
+the helper keeps the camera in place while it does. `colors` in the `info`
+reply is false for formats without colors, and for PLY files whose header
+lists none.
 
 ### Camera
 
