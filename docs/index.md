@@ -25,7 +25,8 @@ viewer.
   and dark style.
 - **Details.** Dimensions in the toolbar, and a card with model statistics,
   file information, 3MF slicer settings and STEP header data.
-- **Formats:** STL, STEP/STP and 3MF, plus IGES, OBJ, glTF/GLB and PLY.
+- **Formats:** STL, STEP/STP and 3MF, plus IGES, OBJ, glTF/GLB, PLY, OFF, BREP,
+  XBF, FreeCAD, 3DS, FBX, COLLADA, Draco, VRML and USD.
 - **Accent-colored thumbnails** in the file grid (optional).
 
 | Dark style, 3MF with slicer settings | Light style, STEP with CAD header |

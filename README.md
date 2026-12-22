@@ -37,7 +37,8 @@ previewer, that renders the model with [f3d](https://f3d.app) instead.
   vertices, parts, units, file information, slicer settings for 3MF projects
   (printer, nozzle, layer height, filaments, print time) and CAD header data
   for STEP files.
-- **Formats:** STL, STEP/STP and 3MF, plus IGES, OBJ, glTF/GLB and PLY.
+- **Formats:** STL, STEP/STP and 3MF, plus IGES, OBJ, glTF/GLB, PLY, OFF, BREP,
+  XBF, FreeCAD, 3DS, FBX, COLLADA, Draco, VRML and USD.
 - **Accent-colored thumbnails** (optional): the file grid's f3d thumbnails
   follow the accent too.
 - **Light and dark style**, and a still-image fallback when the f3d Python

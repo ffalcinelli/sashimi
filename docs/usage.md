@@ -22,14 +22,28 @@ default application.
 
 Rotation is *turntable* style: dragging sideways spins the model around its
 vertical axis, dragging up and down tilts the view, and the model never ends
-up upside down. Models from 3D printing and CAD (STL, 3MF, STEP, IGES) are
-shown with Z up; other formats with Y up, matching f3d's thumbnails.
+up upside down. 3D printing and CAD formats and 3DS are shown with Z up, the
+others with Y up, matching f3d's thumbnails; see [Formats](#formats).
 
 While you drag, sashimi renders quick frames. When you stop, it renders one
 full-quality frame, with supersampling and ambient occlusion.
 
 The floating toolbar hides after a moment without pointer movement, like the
 rest of sushi's controls; move the pointer to bring it back.
+
+## Formats
+
+| Kind | Formats |
+| --- | --- |
+| 3D printing | STL, 3MF, OFF |
+| CAD | STEP/STP, IGES, BREP, XBF, FreeCAD (FCStd) |
+| Meshes and scenes | OBJ, PLY, glTF/GLB, Draco, 3DS, FBX, COLLADA (DAE), VRML, USD (usd, usda, usdc, usdz) |
+
+f3d reads the files, through its own plugins. If your distribution builds f3d
+without one of them (for example USD or Open CASCADE), those formats show an
+error instead of a preview; `f3d --list-readers` lists what yours can read.
+f3d doesn't support text (ASCII) FBX files. AMF is left out because f3d draws
+models without colors as fully transparent.
 
 ## The details card
 
@@ -44,7 +58,7 @@ shown.
 | Dimensions | bounding box, in the file's units |
 | Triangles, Vertices | as loaded by f3d |
 | Parts, Part names | for files with several bodies |
-| Units | from the file (3MF), or "mm (assumed)" for STL, which has no units |
+| Units | from the file (3MF) or the format (glTF is in meters), or "mm (assumed)" for formats without units, such as STL and OBJ. Not shown when there is no telling, as for FBX and USD |
 
 ### File
 

@@ -39,6 +39,7 @@ import time
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 # Dates follow the user's locale. Numbers too, but LC_NUMERIC must stay "C"
 # for f3d/VTK (a decimal comma makes them round their log output).
@@ -55,8 +56,47 @@ THOUSANDS = _conv.get("thousands_sep") or ""
 # Metadata (standard library only)
 # --------------------------------------------------------------------------
 
-Z_UP_EXTS = {".stl", ".3mf", ".step", ".stp", ".iges", ".igs", ".off", ".3ds",
-             ".brep", ".xbf", ".fcstd"}
+
+class Format(NamedTuple):
+    name: str
+    z_up: bool  # as in f3d's thumbnail config; otherwise Y is up
+    unit: str   # "" when the format doesn't say and there is no convention
+
+
+ASSUMED_MM = "mm (assumed)"
+
+FORMATS = {
+    ".stl": Format("STL", True, ASSUMED_MM),
+    ".3mf": Format("3MF", True, "mm"),
+    ".off": Format("OFF", True, ASSUMED_MM),
+    ".obj": Format("Wavefront OBJ", False, ASSUMED_MM),
+    ".ply": Format("PLY", False, ASSUMED_MM),
+    # f3d converts STEP and IGES to mm; the others are in mm by definition
+    ".step": Format("STEP", True, "mm"),
+    ".stp": Format("STEP", True, "mm"),
+    ".iges": Format("IGES", True, "mm"),
+    ".igs": Format("IGES", True, "mm"),
+    ".fcstd": Format("FreeCAD", True, "mm"),
+    ".xbf": Format("Open CASCADE XBF", True, "mm"),
+    ".brep": Format("Open CASCADE BREP", True, ASSUMED_MM),
+    ".gltf": Format("glTF", False, "m"),
+    ".glb": Format("glTF binary (GLB)", False, "m"),
+    ".drc": Format("Draco", False, ""),
+    ".3ds": Format("3D Studio", True, ""),
+    ".fbx": Format("FBX", False, ""),
+    ".dae": Format("COLLADA", False, ""),
+    ".wrl": Format("VRML", False, ""),
+    ".vrml": Format("VRML", False, ""),
+    ".usd": Format("USD", False, ""),
+    ".usda": Format("USD (text)", False, ""),
+    ".usdc": Format("USD (binary)", False, ""),
+    ".usdz": Format("USD (zipped)", False, ""),
+}
+
+
+def format_of(path):
+    ext = Path(path).suffix.lower()
+    return FORMATS.get(ext) or Format(ext.lstrip(".").upper(), False, "")
 
 
 def fmt_int(n):
@@ -69,6 +109,11 @@ def fmt_num(x, digits=1):
     if "." in s:
         s = s.rstrip("0").rstrip(".")
     return s.replace(",", "\0").replace(".", DECIMAL).replace("\0", THOUSANDS)
+
+
+def fmt_dimensions(dims, unit):
+    digits = 1 if max(dims) >= 10 else 3  # small models, or large units
+    return f"{' × '.join(fmt_num(d, digits) for d in dims)} {unit.partition(' ')[0]}".rstrip()
 
 
 def fmt_size(n):
@@ -98,9 +143,9 @@ def printable(b):
 
 
 class Meta:
-    def __init__(self):
-        self.format = ""
-        self.unit = "mm"
+    def __init__(self, fmt=Format("", False, "mm")):  # noqa: B008 (immutable)
+        self.format = fmt.name
+        self.unit = fmt.unit
         self.file = []      # rows: [label, value]
         self.print = []
         self.cad = []
@@ -123,7 +168,6 @@ def meta_stl(path, m):
         m.format = "STL (ASCII)"
         first = head.split(b"\n", 1)[0]
         m.add(m.file, "Solid", printable(first[5:]) if first.startswith(b"solid") else "")
-    m.unit = "mm (assumed)"
 
 
 def tag_3mf(name):
@@ -152,7 +196,6 @@ def model_3mf(data):
 
 
 def meta_3mf(path, m):
-    m.format = "3MF"
     with zipfile.ZipFile(path) as z:
         names = set(z.namelist())
         model_name = next((n for n in ("3D/3dmodel.model", "3D/3DModel.model")
@@ -250,7 +293,6 @@ def step_args(text, keyword):
 
 
 def meta_step(path, m):
-    m.format = "STEP"
     with path.open("rb") as f:
         text = f.read(65536).decode("latin-1")
     header = text.split("ENDSEC", 1)[0]
@@ -276,9 +318,8 @@ def meta_step(path, m):
 
 
 def meta_gltf(path, m):
-    m.format = "glTF binary (GLB)" if path.suffix.lower() == ".glb" else "glTF"
     with path.open("rb") as f:
-        if m.format.startswith("glTF binary"):
+        if path.suffix.lower() == ".glb":
             f.read(12)
             length, _type = struct.unpack("<II", f.read(8))
             doc = json.loads(f.read(length))
@@ -290,16 +331,11 @@ def meta_gltf(path, m):
 
 
 def meta_obj(path, m):
-    m.format = "Wavefront OBJ"
     with path.open("rb") as f:
         for line in f.read(4096).splitlines():
             if line.startswith(b"#") and line[1:].strip():
                 m.add(m.file, "Comment", printable(line[1:]))
                 break
-
-
-def meta_generic(path, m):
-    m.format = path.suffix.lstrip(".").upper()
 
 
 PARSERS = {".stl": meta_stl, ".3mf": meta_3mf, ".step": meta_step,
@@ -309,12 +345,13 @@ PARSERS = {".stl": meta_stl, ".3mf": meta_3mf, ".step": meta_step,
 
 def parse_metadata(path):
     path = Path(path)
-    m = Meta()
+    m = Meta(format_of(path))
     try:
-        PARSERS.get(path.suffix.lower(), meta_generic)(path, m)
+        parser = PARSERS.get(path.suffix.lower())
+        if parser:
+            parser(path, m)
     except Exception as e:  # metadata is best effort
         print(f"sashimi: metadata: {e}", file=sys.stderr)
-        m.format = m.format or path.suffix.lstrip(".").upper()
     st = path.stat()
     m.file[:0] = [["Format", m.format], ["Size", fmt_size(st.st_size)],
                   ["Modified", time.strftime("%x %X", time.localtime(st.st_mtime))]]
@@ -399,12 +436,13 @@ class Renderer:
 
     def open(self, path, color, width, height):
         m = parse_metadata(path)
-        z_up = Path(path).suffix.lower() in Z_UP_EXTS
+        z_up = format_of(path).z_up
         self.up = [0.0, 0.0, 1.0] if z_up else [0.0, 1.0, 0.0]
         direction = [-1.0, 1.0, -0.5] if z_up else [-1.0, -0.5, -1.0]
         self.opts["scene.up_direction"] = "+Z" if z_up else "+Y"
         self.set_color(color)
         self.resize(width, height)
+        self.engine.scene.clear()
         self.engine.scene.add(path)
 
         cam = self.engine.window.camera
@@ -418,7 +456,7 @@ class Renderer:
         dims = self.bounds_size()
         rows = []
         if dims:
-            rows.append(["Dimensions", " × ".join(fmt_num(d) for d in dims) + f" {m.unit.split()[0]}"])
+            rows.append(["Dimensions", fmt_dimensions(dims, m.unit)])
         rows.append(["Triangles", fmt_int(info.number_of_cells)])
         rows.append(["Vertices", fmt_int(info.number_of_points)])
         parts = [n.label for n in self.walk(self.engine.scene.get_scene_hierarchy())
@@ -428,7 +466,8 @@ class Renderer:
         if parts:
             rows.append(["Part names" if len(parts) > 1 else "Part",
                          clean_text(", ".join(parts), 160)])
-        rows.append(["Units", m.unit])
+        if m.unit:
+            rows.append(["Units", m.unit])
         return info_reply(m, rows, dims)
 
     def walk(self, nodes):
@@ -455,7 +494,8 @@ class Renderer:
         if not mt:
             return None
         v = [float(x) for x in mt.groups()]
-        return [v[1] - v[0], v[3] - v[2], v[5] - v[4]]
+        dims = [v[1] - v[0], v[3] - v[2], v[5] - v[4]]
+        return dims if min(dims) >= 0 else None  # VTK's empty bounds are inverted
 
     def set_color(self, color):
         self.opts["model.color.rgb"] = hex_rgb(color)
