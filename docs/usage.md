@@ -7,14 +7,18 @@ move to the next file.
 
 ## Controls
 
-| Action | Mouse or touchpad |
-| --- | --- |
-| Rotate | Drag with the left button |
-| Pan | <kbd>Shift</kbd>+drag, or drag with the middle or right button |
-| Zoom | Scroll, or pinch on a touchpad or touchscreen |
-| Reset the view | Double-click, or the reset button in the toolbar |
-| Show or hide the details card | the ⓘ button in the toolbar |
-| Open in the full f3d viewer | the last button in the toolbar |
+| Action | Mouse or touchpad | Keyboard |
+| --- | --- | --- |
+| Rotate | Drag with the left button | <kbd>Shift</kbd>+arrows |
+| Pan | <kbd>Shift</kbd>+drag, or drag with the middle or right button | |
+| Zoom | Scroll, or pinch on a touchpad or touchscreen | <kbd>+</kbd> and <kbd>-</kbd> |
+| Reset the view | Double-click, or the reset button in the toolbar | <kbd>0</kbd> |
+| Show or hide the details card | the ⓘ button in the toolbar | <kbd>I</kbd> |
+| Open in the full f3d viewer | the last button in the toolbar | |
+
+sushi's own keys work too: the arrows alone move to the next file,
+<kbd>F</kbd> toggles fullscreen and <kbd>O</kbd> opens the file in its
+default application.
 
 Rotation is *turntable* style: dragging sideways spins the model around its
 vertical axis, dragging up and down tilts the view, and the model never ends

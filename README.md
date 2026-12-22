@@ -83,14 +83,14 @@ for other distributions, packaging and details.
 
 ## Controls
 
-| Action | Mouse or touchpad |
-| --- | --- |
-| Rotate | Drag |
-| Pan | <kbd>Shift</kbd>+drag, or middle/right drag |
-| Zoom | Scroll, or pinch |
-| Reset view | Double-click, or the reset button in the toolbar |
-| Show or hide details | ⓘ button in the toolbar |
-| Open in the full f3d viewer | Last button in the toolbar |
+| Action | Mouse or touchpad | Keyboard |
+| --- | --- | --- |
+| Rotate | Drag | <kbd>Shift</kbd>+arrows |
+| Pan | <kbd>Shift</kbd>+drag, or middle/right drag | |
+| Zoom | Scroll, or pinch | <kbd>+</kbd> <kbd>-</kbd> |
+| Reset view | Double-click, or the reset button in the toolbar | <kbd>0</kbd> |
+| Show or hide details | ⓘ button in the toolbar | <kbd>I</kbd> |
+| Open in the full f3d viewer | Last button in the toolbar | |
 
 ## Learn more
 
