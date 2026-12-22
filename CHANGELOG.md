@@ -7,6 +7,19 @@ entries before updating.
 
 ## [Unreleased]
 
+### Changed
+
+- Dragging stays smooth in large previews: frames get smaller while you move
+  if the full size is too slow. The final frame is as sharp as before.
+- Large 3MF files open faster and use much less memory.
+
+### Fixed
+
+- The preview no longer freezes if the render helper dies. It starts again,
+  or falls back to a still image.
+- Files without a local path fail with a clear message.
+- The installer no longer warns at random that sushi lacks the plugin API.
+
 ## [0.0.1] - 2026-12-11
 
 First public release.

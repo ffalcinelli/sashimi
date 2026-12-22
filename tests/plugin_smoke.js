@@ -77,6 +77,27 @@ function* childrenOf(widget) {
         yield c;
 }
 
+/** Kill the render helper(s) this process started. */
+const killHelpers = () => {
+    const read = path => new TextDecoder().decode(GLib.file_get_contents(path)[1]);
+    const [, out] = GLib.spawn_command_line_sync(`ps -o pid= --ppid ${new Gio.Credentials().get_unix_pid()}`);
+    const pids = new TextDecoder().decode(out).split(/\s+/).filter(Boolean).filter(pid => {
+        try {
+            return read(`/proc/${pid}/cmdline`).includes('sashimi/render.py');
+        } catch {
+            return false;  // ps itself, already gone
+        }
+    });
+    pids.forEach(pid => GLib.spawn_command_line_sync(`kill -9 ${pid}`));
+    return pids.length;
+};
+
+const until = async (cond, timeoutMs = 30_000) => {
+    for (let t = 0; t < timeoutMs && !cond(); t += 100)
+        await wait(100);
+    return cond();
+};
+
 const win = new Gtk.Window({default_width: 800, default_height: 600});
 
 const run = async () => {
@@ -105,6 +126,47 @@ const run = async () => {
         } catch (e) {
             check(false, `${name}: ${e.message}`);
         }
+    }
+
+    // The helper dies: it's replaced once, then the still image takes over.
+    try {
+        const renderer = await preview('sample-vase.stl');
+        win.set_child(renderer);
+        await wait(500);
+        const overlay = renderer.get_child();
+        const view = overlay.get_child();
+        check(killHelpers() === 1, 'recovery: helper killed');
+        let frames = 0;
+        const queueDraw = view.queue_draw;
+        view.queue_draw = () => {
+            frames++;
+            queueDraw.call(view);
+        };
+        view.orbit(10);
+        check(await until(() => frames > 0) && overlay.get_child() === view,
+            'recovery: new helper, new frames');
+        await wait(500);
+        check(killHelpers() === 1, 'recovery: second helper killed');
+        view.orbit(10);
+        check(await until(() => overlay.get_child() instanceof Gtk.Picture),
+            'recovery: still image after a second death');
+        renderer.stop();
+        renderer.cleanup();
+    } catch (e) {
+        check(false, `recovery: ${e.message}`);
+    }
+
+    // No local path.
+    try {
+        const file = Gio.File.new_for_uri('nowhere://host/a.stl');
+        const error = await new Promise((resolve, reject) => {
+            const renderer = new plugin.Klass(file, new Gio.FileInfo());
+            renderer.connect('failed', (_r, e) => resolve(e));
+            renderer.connect('ready', () => reject(new Error('became ready')));
+        });
+        check(error.message.includes('local'), `no local path: "${error.message}"`);
+    } catch (e) {
+        check(false, `no local path: ${e.message}`);
     }
 
     // Still-image fallback.

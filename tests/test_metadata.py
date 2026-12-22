@@ -107,6 +107,43 @@ class ThreeMF(unittest.TestCase):
             self.assertEqual(p["Filaments"], "PETG, PLA")
 
 
+class ThreeMFModel(unittest.TestCase):
+    """model_3mf() skips the mesh, but must agree with a full parse."""
+
+    CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+    MESH = "<{p}object id='1'><{p}mesh/></{p}object>"
+
+    def model(self, prefix="", build="<{p}build><{p}item objectid='1'/><{p}item objectid='1'/></{p}build>"):
+        ns = f"xmlns:{prefix[:-1]}" if prefix else "xmlns"
+        return (f'<?xml version="1.0" encoding="UTF-8"?><{{p}}model unit="inch" {ns}="{self.CORE}">'
+                '<{p}metadata name="Title">Vàse &amp; co</{p}metadata>'
+                f"<{{p}}resources>{self.MESH}</{{p}}resources>{build}</{{p}}model>"
+                ).replace("{p}", prefix).encode()
+
+    def test_plain_and_prefixed(self):
+        for prefix in ("", "m:"):
+            self.assertEqual(render.model_3mf(self.model(prefix)), ("inch", {"Title": "Vàse & co"}, 2))
+
+    def test_mesh_is_not_parsed(self):
+        data = self.model().replace(b"<mesh/>", b"<mesh><oops></mesh>")
+        self.assertEqual(render.model_3mf(data)[2], 2)
+
+    def test_commented_items_are_not_counted(self):
+        data = self.model().replace(b"</build>", b"<!-- <item objectid='9'/> --></build>")
+        self.assertEqual(render.model_3mf(data)[2], 2)
+
+    def test_unusual_layouts_use_the_full_parse(self):
+        self.assertEqual(render.model_3mf(self.model(build="")), ("inch", {"Title": "Vàse & co"}, 0))
+        comment = self.model().replace(b"<metadata", b"<!-- <resources> --><metadata", 1)
+        self.assertEqual(render.model_3mf(comment), ("inch", {"Title": "Vàse & co"}, 2))
+        utf16 = self.model().decode().replace("UTF-8", "UTF-16").encode("utf-16")
+        self.assertEqual(render.model_3mf(utf16), ("inch", {"Title": "Vàse & co"}, 2))
+
+    def test_broken_xml_raises(self):
+        with self.assertRaises(render.ET.ParseError):
+            render.model_3mf(b"<model><metadata></model>")
+
+
 class Step(unittest.TestCase):
     def test_args_nesting_and_escapes(self):
         header = ("FILE_NAME('part \\X2\\00E8\\X0\\','2024-01-02T03:04:05',('Ann','Bob'),"

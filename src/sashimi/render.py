@@ -17,7 +17,8 @@ stdin EOF.
   {"cmd": "reset"}
   {"cmd": "color", "color": "#rrggbb"}
   {"cmd": "resize", "width": W, "height": H}
-  {"cmd": "render", "seq": n, "quality": "fast" | "full"}
+  {"cmd": "render", "seq": n, "quality": "fast" | "full", "scale": s}
+      scale (0 to 1, default 1) shrinks this frame only
       -> {"type": "frame", "seq": n, "width": W, "height": H, "stride": S}
          followed by H*S bytes of RGBA, bottom row first
   any failure -> {"type": "error", "message": M}
@@ -125,6 +126,31 @@ def meta_stl(path, m):
     m.unit = "mm (assumed)"
 
 
+def tag_3mf(name):
+    return name.rpartition("}")[2]
+
+
+def model_3mf(data):
+    """(unit, metadata, build item count) of a 3MF model part.
+
+    The mesh in <resources> can be hundreds of MB of XML, so parse only what
+    comes before it, and count the items in the <build> that follows it.
+    """
+    try:
+        mt = re.search(rb"<([\w.-]+:)?resources[\s/>]", data)
+        prefix = mt.group(1) or b""
+        build = data.rindex(b"<" + prefix + b"build", mt.end())
+        root = ET.fromstring(data[:mt.start()] + b"</" + prefix + b"model>")
+        tail = re.sub(rb"<!--.*?-->", b"", data[build:], flags=re.S)
+        items = len(re.findall(rb"<" + re.escape(prefix) + rb"item[\s/>]", tail))
+    except (AttributeError, ValueError, ET.ParseError):  # unusual layout: read it all
+        root = ET.fromstring(data)
+        items = sum(1 for el in root.iter() if tag_3mf(el.tag) == "item")
+    md = {el.get("name"): (el.text or "").strip() for el in root
+          if tag_3mf(el.tag) == "metadata" and el.get("name")}
+    return root.get("unit", "millimeter"), md, items
+
+
 def meta_3mf(path, m):
     m.format = "3MF"
     with zipfile.ZipFile(path) as z:
@@ -132,21 +158,15 @@ def meta_3mf(path, m):
         model_name = next((n for n in ("3D/3dmodel.model", "3D/3DModel.model")
                            if n in names), None)
         if model_name:
-            root = ET.fromstring(z.read(model_name))
+            unit, md, items = model_3mf(z.read(model_name))
             m.unit = {"micron": "µm", "millimeter": "mm", "centimeter": "cm",
-                      "inch": "in", "foot": "ft", "meter": "m"}.get(
-                          root.get("unit", "millimeter"), root.get("unit"))
-            md = {}
-            for el in root:
-                if el.tag.endswith("metadata") and el.get("name"):
-                    md[el.get("name")] = (el.text or "").strip()
-            build = [el for el in root.iter() if el.tag.endswith("}item")]
+                      "inch": "in", "foot": "ft", "meter": "m"}.get(unit, unit)
             m.add(m.file, "Title", md.get("Title"))
             m.add(m.file, "Designer", md.get("Designer"))
             m.add(m.file, "License", md.get("License"))
             m.add(m.file, "Application", md.get("Application"))
             m.add(m.file, "Created", md.get("CreationDate"))
-            m.add(m.file, "Objects", fmt_int(len(build)) if build else "")
+            m.add(m.file, "Objects", fmt_int(items) if items else "")
             m.add(m.file, "Description", clean_text(md.get("Description")))
 
         if "Metadata/project_settings.config" in names:  # Bambu Studio / Orca
@@ -441,7 +461,8 @@ class Renderer:
         self.opts["model.color.rgb"] = hex_rgb(color)
 
     def resize(self, width, height):
-        self.engine.window.size = (max(16, int(width)), max(16, int(height)))
+        self.size = (max(16, int(width)), max(16, int(height)))
+        self.engine.window.size = self.size
 
     # turntable camera: view-up stays on the scene up axis
     def orbit(self, azimuth, elevation):
@@ -481,8 +502,10 @@ class Renderer:
         cam.position, cam.focal_point = self.home
         cam.view_up = self.up
 
-    def render(self, quality):
+    def render(self, quality, scale=1):
         full = quality == "full"
+        scale = max(0.1, min(1, scale))
+        self.engine.window.size = tuple(max(16, round(n * scale)) for n in self.size)
         self.opts["render.effect.antialiasing.mode"] = "ssaa" if full else "fxaa"
         self.opts["render.effect.ambient_occlusion"] = full
         img = self.engine.window.render_to_image(True)
@@ -527,7 +550,7 @@ def serve():
             if name == "open":
                 send(renderer.open(cmd["path"], cmd["color"], cmd["width"], cmd["height"]))
             elif name == "render":
-                w, h, ch, data = renderer.render(cmd.get("quality", "full"))
+                w, h, ch, data = renderer.render(cmd.get("quality", "full"), cmd.get("scale", 1))
                 if ch != 4:
                     raise RuntimeError(f"unexpected {ch}-channel image")
                 send({"type": "frame", "seq": cmd.get("seq", 0),

@@ -48,8 +48,8 @@ class Protocol(unittest.TestCase):
         self.assertEqual(info.get("type"), "info", info)
         return info
 
-    def frame(self, quality="fast"):
-        self.send(cmd="render", quality=quality)
+    def frame(self, quality="fast", **extra):
+        self.send(cmd="render", quality=quality, **extra)
         f = self.reply()
         self.assertEqual(f.get("type"), "frame", f)
         return f
@@ -89,6 +89,14 @@ class Protocol(unittest.TestCase):
         self.send(cmd="reset")
         f = self.frame("full")
         self.assertEqual((f["width"], f["height"]), (200, 100))
+
+    def test_scale_applies_to_one_frame(self):
+        self.open("sample-vase.stl")
+        f = self.frame(scale=0.5)
+        self.assertEqual((f["width"], f["height"]), (160, 120))
+        self.mean_rgb(f)
+        f = self.frame("full")
+        self.assertEqual((f["width"], f["height"]), (320, 240))
 
     def test_step_sample(self):
         info = self.open("sample-bracket.step")

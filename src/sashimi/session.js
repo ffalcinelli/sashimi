@@ -44,9 +44,18 @@ export class Session {
         return this.#request({cmd: 'open', path, color, width, height});
     }
 
-    /** @returns {Promise<Gdk.Texture>} RGBA texture, bottom row first */
-    render(quality) {
-        return this.#request({cmd: 'render', quality});
+    /**
+     * @param {string} quality 'fast' or 'full'
+     * @param {number} scale shrinks this frame only (0 to 1)
+     * @returns {Promise<Gdk.Texture>} RGBA texture, bottom row first
+     */
+    render(quality, scale = 1) {
+        return this.#request({cmd: 'render', quality, scale});
+    }
+
+    /** False once the helper is gone; a failed request alone doesn't end it. */
+    get alive() {
+        return this.#dead === null;
     }
 
     /** Fire-and-forget state change (orbit, pan, zoom, reset, color, resize). */

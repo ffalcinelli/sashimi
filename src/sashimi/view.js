@@ -16,6 +16,9 @@ const ORBIT_DEG_PER_PX = 0.4;
 const ZOOM_STEP = 1.12;           // per scroll notch
 const SETTLE_MS = 200;            // idle time before the full-quality frame
 const MAX_PIXELS = 4_000_000;     // cap on render size (device pixels)
+const SLOW_FRAME_MS = 33;         // fast frames slower than this get smaller...
+const QUICK_FRAME_MS = 20;        // ...and quicker than this, larger again
+const MIN_FAST_SCALE = 0.35;
 
 export class ModelView extends Gtk.Widget {
     static {
@@ -34,6 +37,9 @@ export class ModelView extends Gtk.Widget {
     #lastDrag = [0, 0];
     #pinchScale = 1;
     #gotFirst = false;
+    #failed = false;              // the helper died; waiting for setSession()
+    #fastScale = 1;               // size of fast frames, adapted to their speed
+    #lastQuality = null;
 
     constructor(session) {
         super({hexpand: true, vexpand: true, focusable: false});
@@ -138,6 +144,16 @@ export class ModelView extends Gtk.Widget {
         }
     }
 
+    /** Carry on with a new helper that has the model open at `size`. */
+    setSession(session, size) {
+        this.#session = session;
+        this.#size = size;
+        this.#busy = false;
+        this.#failed = false;
+        this.#request('full');
+        this.#syncSize();
+    }
+
     /** Start rendering; the helper must already have the model open. */
     start(initialSize) {
         this.#size = initialSize;
@@ -185,6 +201,14 @@ export class ModelView extends Gtk.Widget {
         this.#pump();
     }
 
+    #adaptScale(ms) {
+        if (ms > SLOW_FRAME_MS)
+            this.#fastScale *= Math.max(0.7, Math.sqrt(SLOW_FRAME_MS / ms));
+        else if (ms < QUICK_FRAME_MS)
+            this.#fastScale *= 1.1;
+        this.#fastScale = Math.min(1, Math.max(MIN_FAST_SCALE, this.#fastScale));
+    }
+
     #armSettle() {
         if (this.#settleId)
             GLib.source_remove(this.#settleId);
@@ -196,12 +220,20 @@ export class ModelView extends Gtk.Widget {
     }
 
     #pump() {
-        if (this.#busy || !this.#dirty)
+        if (this.#busy || !this.#dirty || this.#failed)
             return;
+        const session = this.#session;
         const quality = this.#dirty;
         this.#dirty = null;
         this.#busy = true;
-        this.#session.render(quality).then(texture => {
+        const start = GLib.get_monotonic_time();
+        session.render(quality, quality === 'fast' ? this.#fastScale : 1).then(texture => {
+            if (session !== this.#session)
+                return;
+            // The first fast frame after a full one also pays for the switch.
+            if (quality === 'fast' && this.#lastQuality === 'fast')
+                this.#adaptScale((GLib.get_monotonic_time() - start) / 1000);
+            this.#lastQuality = quality;
             this.#texture = texture;
             this.queue_draw();
             if (!this.#gotFirst) {
@@ -210,12 +242,17 @@ export class ModelView extends Gtk.Widget {
                 this.#syncSize();  // the first frame used a guessed size
             }
         }).catch(e => {
+            if (session !== this.#session)
+                return;
+            this.#dirty = null;
+            this.#failed = !session.alive;
             if (!isCancelled(e)) {
                 warn(`render failed: ${e.message}`);
                 this.emit('render-failed', e);
             }
-            this.#dirty = null;
         }).finally(() => {
+            if (session !== this.#session)
+                return;
             this.#busy = false;
             this.#pump();
         });
