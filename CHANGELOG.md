@@ -7,6 +7,11 @@ entries before updating.
 
 ## [Unreleased]
 
+### Added
+
+- A close button on the details card, which hides the card and leaves the
+  preview open.
+
 ## [0.0.2] - 2026-12-22
 
 ### Added
