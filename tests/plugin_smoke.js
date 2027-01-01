@@ -215,6 +215,12 @@ const run = async () => {
         const before = card.visible;
         keys.i();
         check(card.visible === !before && renderer.toolbar.infoActive === !before, 'shortcut i: details');
+        if (!card.visible)
+            keys.i();
+        card._close.emit('clicked');
+        check(!card.visible && !renderer.toolbar.infoActive, 'details: close button hides the card');
+        keys.i();
+        check(card.visible && renderer.toolbar.infoActive, 'details: shown again after closing');
         check(view.accessible_role === Gtk.AccessibleRole.IMG, 'view: image role');
         renderer.stop();
         renderer.cleanup();

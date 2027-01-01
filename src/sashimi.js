@@ -85,7 +85,7 @@ export const Klass = class SashimiRenderer extends Adw.Bin {
 
         this.#overlay = new Gtk.Overlay();
         this.set_child(this.#overlay);
-        this.#card = new InfoCard();
+        this.#card = new InfoCard({onClose: () => this.#toolbar.toggleInfo()});
         this.#overlay.add_overlay(this.#card);
         this.#toolbar = new Toolbar({
             onReset: () => this.#view?.reset(),

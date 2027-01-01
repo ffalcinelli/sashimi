@@ -14,7 +14,7 @@ move to the next file.
 | Zoom | Scroll, or pinch on a touchpad or touchscreen | <kbd>+</kbd> and <kbd>-</kbd> |
 | Reset the view | Double-click, or the reset button in the toolbar | <kbd>0</kbd> |
 | Switch between accent and original colors | the color button in the toolbar | |
-| Show or hide the details card | the ⓘ button in the toolbar | <kbd>I</kbd> |
+| Show or hide the details card | the ⓘ button in the toolbar; the × on the card hides it | <kbd>I</kbd> |
 | Open in the full f3d viewer | the last button in the toolbar | |
 
 sushi's own keys work too: the arrows alone move to the next file,
@@ -49,8 +49,8 @@ models without colors as fully transparent.
 ## The details card
 
 The toolbar shows the size of the model's bounding box. The ⓘ button shows or
-hides a card with more. It's open by default. Only rows the file has are
-shown.
+hides a card with more. It's open by default; the × in its corner closes it
+without closing the preview. Only rows the file has are shown.
 
 ### Model (every format)
 

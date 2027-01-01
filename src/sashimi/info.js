@@ -21,6 +21,12 @@ const CSS = `
 .sashimi-card .sashimi-section.first {
     margin-top: 0;
 }
+.sashimi-card .sashimi-close {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    margin: -4px -8px 0 8px;
+}
 `;
 
 let cssLoaded = false;
@@ -46,18 +52,14 @@ const osdButton = (icon, tooltip, Klass = Gtk.Button) => {
 };
 
 /** Floating card listing the metadata sections returned by render.py. */
-export class InfoCard extends Gtk.ScrolledWindow {
+export class InfoCard extends Gtk.Box {
     static {
         GObject.registerClass(this);
     }
 
-    constructor() {
+    constructor({onClose}) {
         loadCss();
         super({
-            hscrollbar_policy: Gtk.PolicyType.NEVER,
-            propagate_natural_height: true,
-            propagate_natural_width: true,
-            max_content_height: 520,
             halign: Gtk.Align.END,
             valign: Gtk.Align.START,
             margin_top: 12,
@@ -67,7 +69,21 @@ export class InfoCard extends Gtk.ScrolledWindow {
             css_classes: ['osd', 'sashimi-card'],
         });
         this._grid = new Gtk.Grid({column_spacing: 16, row_spacing: 4});
-        this.set_child(this._grid);
+        this.append(new Gtk.ScrolledWindow({
+            hscrollbar_policy: Gtk.PolicyType.NEVER,
+            propagate_natural_height: true,
+            propagate_natural_width: true,
+            max_content_height: 520,
+            child: this._grid,
+        }));
+
+        // Next to the scrolled part, so that it stays put and covers nothing.
+        this._close = osdButton('window-close-symbolic', 'Hide details (I)');
+        this._close.add_css_class('sashimi-close');
+        this._close.set_valign(Gtk.Align.START);
+        this._close.set_focus_on_click(false);
+        this._close.connect('clicked', onClose);
+        this.append(this._close);
     }
 
     setInfo(info) {
