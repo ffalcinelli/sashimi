@@ -7,6 +7,8 @@ entries before updating.
 
 ## [Unreleased]
 
+## [0.0.3] - 2027-01-01
+
 ### Added
 
 - A close button on the details card, which hides the card and leaves the
@@ -68,6 +70,7 @@ First public release.
   checksum.
 - Tests, CI and documentation site.
 
-[Unreleased]: https://github.com/ffalcinelli/sashimi/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/ffalcinelli/sashimi/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/ffalcinelli/sashimi/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/ffalcinelli/sashimi/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/ffalcinelli/sashimi/releases/tag/v0.0.1
